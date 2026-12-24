@@ -1,0 +1,9 @@
+# Build-Artefakte (die fertige exe wird als GitHub Release bereitgestellt)
+PowerMenu.exe
+*.pdb
+*.obj
+*.user
+*.suo
+.vs/
+bin/
+obj/
