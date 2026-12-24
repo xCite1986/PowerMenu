@@ -36,11 +36,21 @@ namespace PowerMenuApp
         public const int HTCAPTION = 0x0002;
 
         public const int CS_DROPSHADOW = 0x00020000;
+        public const int WS_EX_TOPMOST = 0x00000008;
 
         public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
         public const int DWMWCP_ROUND = 2;
 
         public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
+
+        private static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+        private const uint SWP_NOMOVE = 0x0002;
+        private const uint SWP_NOSIZE = 0x0001;
+        private const uint SWP_SHOWWINDOW = 0x0040;
+        private const int SW_SHOW = 5;
+        private const byte VK_MENU = 0x12;
+        private const uint KEYEVENTF_EXTENDEDKEY = 0x0001;
+        private const uint KEYEVENTF_KEYUP = 0x0002;
 
         [DllImport("user32.dll", CharSet = CharSet.Auto)]
         public static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
@@ -50,6 +60,119 @@ namespace PowerMenuApp
 
         [DllImport("user32.dll")]
         public static extern bool SetForegroundWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr GetForegroundWindow();
+
+        [DllImport("user32.dll")]
+        private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint lpdwProcessId);
+
+        [DllImport("kernel32.dll")]
+        private static extern uint GetCurrentThreadId();
+
+        [DllImport("user32.dll")]
+        private static extern bool AttachThreadInput(uint idAttach, uint idAttachTo, bool fAttach);
+
+        [DllImport("user32.dll")]
+        private static extern bool BringWindowToTop(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SetActiveWindow(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SetFocus(IntPtr hWnd);
+
+        [DllImport("user32.dll")]
+        private static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
+
+        [DllImport("user32.dll")]
+        private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int X, int Y, int cx, int cy, uint uFlags);
+
+        [DllImport("user32.dll")]
+        private static extern void keybd_event(byte bVk, byte bScan, uint dwFlags, UIntPtr dwExtraInfo);
+
+        public static bool IsForeground(IntPtr hWnd)
+        {
+            return hWnd != IntPtr.Zero && GetForegroundWindow() == hWnd;
+        }
+
+        public static bool ForceForeground(IntPtr hWnd, bool allowAltFallback)
+        {
+            if (hWnd == IntPtr.Zero)
+                return false;
+
+            try
+            {
+                ShowWindow(hWnd, SW_SHOW);
+                SetWindowPos(hWnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_SHOWWINDOW);
+
+                if (GetForegroundWindow() == hWnd)
+                {
+                    SetActiveWindow(hWnd);
+                    SetFocus(hWnd);
+                    return true;
+                }
+
+                // Attempt 1: standard AttachThreadInput + SetForegroundWindow
+                TryAttachAndFocus(hWnd);
+                if (GetForegroundWindow() == hWnd)
+                    return true;
+
+                // Attempt 2: only if Windows' foreground lock rejected Attempt 1 (common with global hotkeys)
+                if (allowAltFallback)
+                {
+                    bool altDown = false;
+                    try
+                    {
+                        keybd_event(VK_MENU, 0, KEYEVENTF_EXTENDEDKEY, UIntPtr.Zero);
+                        altDown = true;
+                        TryAttachAndFocus(hWnd);
+                    }
+                    finally
+                    {
+                        if (altDown)
+                        {
+                            keybd_event(VK_MENU, 0, KEYEVENTF_EXTENDEDKEY | KEYEVENTF_KEYUP, UIntPtr.Zero);
+                        }
+                    }
+                }
+
+                return GetForegroundWindow() == hWnd;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static void TryAttachAndFocus(IntPtr hWnd)
+        {
+            IntPtr fgWnd = GetForegroundWindow();
+            uint fgPid;
+            uint fgThread = (fgWnd != IntPtr.Zero) ? GetWindowThreadProcessId(fgWnd, out fgPid) : 0;
+            uint myThread = GetCurrentThreadId();
+            bool attached = false;
+
+            try
+            {
+                if (fgThread != 0 && fgThread != myThread)
+                {
+                    attached = AttachThreadInput(myThread, fgThread, true);
+                }
+
+                BringWindowToTop(hWnd);
+                SetForegroundWindow(hWnd);
+                SetActiveWindow(hWnd);
+                SetFocus(hWnd);
+            }
+            finally
+            {
+                if (attached)
+                {
+                    AttachThreadInput(myThread, fgThread, false);
+                }
+            }
+        }
 
         [DllImport("user32.dll")]
         public static extern bool SetProcessDPIAware();
@@ -132,6 +255,9 @@ namespace PowerMenuApp
         private bool _actionExecuted = false;
         private Point _lastMouseScreenPos;
         private bool _mouseMovedSinceShow = false;
+        private Stopwatch _shownWatch;
+        private System.Windows.Forms.Timer _focusGuardTimer;
+        private bool _focusGuardReclaiming = false;
 
         private float _scale = 1.0f;
 
@@ -215,12 +341,18 @@ namespace PowerMenuApp
             CenterOnCursorMonitor();
         }
 
+        protected override bool ShowWithoutActivation
+        {
+            get { return false; }
+        }
+
         protected override CreateParams CreateParams
         {
             get
             {
                 CreateParams cp = base.CreateParams;
                 cp.ClassStyle |= NativeMethods.CS_DROPSHADOW;
+                cp.ExStyle |= NativeMethods.WS_EX_TOPMOST;
                 return cp;
             }
         }
@@ -257,21 +389,104 @@ namespace PowerMenuApp
                 ApplyWindowRegionIfNeeded();
             }
 
-            Activate();
-            BringToFront();
-            Focus();
-            NativeMethods.SetForegroundWindow(Handle);
-
             _lastMouseScreenPos = Cursor.Position;
             _mouseMovedSinceShow = false;
             _selectedIndex = 0;
+            _shownWatch = Stopwatch.StartNew();
+
+            AcquireFocus(false);
+            BeginInvoke(new MethodInvoker(delegate
+            {
+                if (!IsDisposed && !_actionExecuted)
+                {
+                    AcquireFocus(true);
+                }
+            }));
+
+            StartFocusGuard();
             Invalidate();
+        }
+
+        protected override void OnDeactivate(EventArgs e)
+        {
+            base.OnDeactivate(e);
+
+            // Some hotkey launchers reclaim focus shortly after launching the exe.
+            // Guard keyboard focus only during the brief startup window.
+            if (!_actionExecuted && !_focusGuardReclaiming && _shownWatch != null && _shownWatch.ElapsedMilliseconds < 650)
+            {
+                _focusGuardReclaiming = true;
+                BeginInvoke(new MethodInvoker(delegate
+                {
+                    try
+                    {
+                        if (!IsDisposed && Visible && !_actionExecuted && !NativeMethods.IsForeground(Handle))
+                        {
+                            AcquireFocus(true);
+                        }
+                    }
+                    finally
+                    {
+                        _focusGuardReclaiming = false;
+                    }
+                }));
+            }
+        }
+
+        private void AcquireFocus(bool allowAltFallback)
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
+            BringToFront();
+            Activate();
+            Focus();
+            NativeMethods.ForceForeground(Handle, allowAltFallback);
+        }
+
+        private void StartFocusGuard()
+        {
+            StopFocusGuard();
+            _focusGuardTimer = new System.Windows.Forms.Timer();
+            _focusGuardTimer.Interval = 60;
+            _focusGuardTimer.Tick += delegate
+            {
+                if (IsDisposed || _actionExecuted || !Visible || _shownWatch == null || _shownWatch.ElapsedMilliseconds > 700)
+                {
+                    StopFocusGuard();
+                    return;
+                }
+
+                if (!NativeMethods.IsForeground(Handle))
+                {
+                    AcquireFocus(true);
+                }
+            };
+            _focusGuardTimer.Start();
+        }
+
+        private void StopFocusGuard()
+        {
+            if (_focusGuardTimer != null)
+            {
+                _focusGuardTimer.Stop();
+                _focusGuardTimer.Dispose();
+                _focusGuardTimer = null;
+            }
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            _actionExecuted = true;
+            StopFocusGuard();
+            base.OnFormClosing(e);
         }
 
         protected override void Dispose(bool disposing)
         {
             if (disposing)
             {
+                StopFocusGuard();
                 DisposeFonts();
             }
             base.Dispose(disposing);
@@ -413,6 +628,9 @@ namespace PowerMenuApp
                     return true;
 
                 case Keys.End:
+                    // Ignore a stray key-release/repeat right after launch when opened via the "End" hotkey
+                    if (_shownWatch != null && _shownWatch.ElapsedMilliseconds < 350)
+                        return true;
                     SetSelection(_items.Length - 1);
                     return true;
 
@@ -596,6 +814,7 @@ namespace PowerMenuApp
                 return;
 
             _actionExecuted = true;
+            StopFocusGuard();
             PowerActionItem item = _items[index];
 
             string shutdownFlags = _forceShutdown ? "/f /t 0" : "/t 0";
