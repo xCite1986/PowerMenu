@@ -1,8 +1,10 @@
 # PowerMenu
 
-Eine einfache, blitzschnelle Windows-`.exe` (~45 KB, ohne externe Abhängigkeiten) zum sofortigen **Herunterfahren**, **Neustarten**, **Abmelden** oder **Bildschirm ausschalten** — komplett per Tastatur oder Maus bedienbar.
+Eine einfache, blitzschnelle Windows-`.exe` (~76 KB, ohne externe Abhängigkeiten) zum sofortigen **Herunterfahren**, **Neustarten**, **Abmelden** oder **Bildschirm ausschalten** — komplett per Tastatur, Maus oder globalem Hotkey bedienbar.
 
-![PowerMenu Vorschau](docs/preview.png)
+![PowerMenu Hauptfenster](docs/main.png)
+
+![PowerMenu Einstellungen](docs/settings.png)
 
 ## Features
 
@@ -11,8 +13,20 @@ Eine einfache, blitzschnelle Windows-`.exe` (~45 KB, ohne externe Abhängigkeite
   - `↓` (1×) → **Neustarten** (`shutdown.exe /r /t 0`)
   - `↓` (2×) → **Abmelden** (`shutdown.exe /l`)
   - `↓` (3×) → **Bildschirm aus** (`SC_MONITORPOWER = 2`, wacht bei Mausbewegung oder Tastendruck wieder auf — ohne die Sitzung zu sperren)
-- **Direkter CLI-Befehl zum Bildschirm ausschalten** (ohne Fenster) — ideal für Verknüpfungen, `Win+R`, Hotkeys oder Stream Deck.
+- **Anpassbarer globaler Hotkey** *(Standard: `Pos1` / `Home`)*:
+  - Unterstützt sowohl **Einzeltasten** (`Pos1`, `Ende`, `Pause`, `F12`, …) als auch **Kombinationen** (z. B. `Strg + E`, `Strg + Umschalt + H`, `Alt + X`, `Win + …`).
+  - **Ersetzt die Standardfunktion** der Taste systemweit (via `RegisterHotKey` + `MOD_NOREPEAT`).
+  - **Toggle mit 1-Sekunden-Schutz**: Ein Druck öffnet das Menü; nochmaliges Drücken schließt es **frühestens nach 1 Sekunde** wieder.
+- **Hintergrunddienst & System-Tray**:
+  - Läuft auf Wunsch lautlos im Tray weiter, sodass der Hotkey jederzeit bereitsteht.
+  - Linksklick aufs Tray-Icon öffnet das Menü; Rechtsklick bietet *Öffnen*, *Bildschirm ausschalten*, *Einstellungen…*, *Autostart* und *Beenden*.
+  - Single-Instance-Schutz: Ein erneuter Aufruf von `PowerMenu.exe` weckt die laufende Instanz auf, statt ein zweites Tray-Icon zu starten.
+- **Autostart mit Windows**:
+  - Per Schalter in den Einstellungen (oder im Tray-Menü) aktivierbar — trägt `"PowerMenu.exe" --background` unter `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` ein (ohne Admin-Rechte).
+- **Einstellungen direkt über das Zahnrad-Symbol** (⚙) oben rechts im Hauptfenster (oder Taste `O` / `,`).
+- **Zuverlässiger Fokus** auch beim Öffnen über globale Hotkeys (inkl. kurzzeitigem Startup-Fokus-Schutz).
 - **Kein versehentliches Überschreiben der Auswahl** durch einen ruhenden Mauszeiger beim Öffnen (Hover greift erst nach echter Mausbewegung).
+- **Direkter CLI-Befehl zum Bildschirm ausschalten** (ohne Fenster) — ideal für Verknüpfungen, `Win+R`, Hotkeys oder Stream Deck.
 - **Modernes Dark-Theme**, High-DPI-fähig (100 %–300 %), abgerundete Ecken unter Windows 11, zentriert auf dem Monitor des Mauszeigers.
 - **Winzig & portabel** — nutzt ausschließlich das in Windows integrierte .NET Framework 4.x.
 
@@ -24,12 +38,14 @@ Die fertige `PowerMenu.exe` findest du unter **[Releases](../../releases/latest)
 
 | Taste | Aktion |
 | :--- | :--- |
+| Globaler Hotkey *(Standard: `Pos1`)* | Menü öffnen / nach ≥ 1 s wieder schließen |
 | `Enter` / `Leertaste` | Ausgewählte Aktion sofort ausführen |
 | `↑` / `↓` (oder `Tab` / `Shift+Tab`) | Auswahl wechseln (umlaufend) |
 | `Home` / `End` | Zum ersten / letzten Eintrag springen |
 | `1` / `2` / `3` / `4` | Direkt auswählen |
 | `H` / `N` / `A` / `B` (bzw. `S`) | Eintrag über Anfangsbuchstaben auswählen |
-| `Esc` / `×` | Abbrechen und Fenster schließen |
+| `O` oder `,` | Einstellungen öffnen *(wie Zahnrad-Button)* |
+| `Esc` / `×` | Fenster schließen / in den Tray ausblenden |
 
 Mausklick auf einen Eintrag führt die Aktion ebenfalls direkt aus. Das Fenster lässt sich an der Kopfzeile oder den Rändern verschieben.
 
@@ -37,11 +53,17 @@ Mausklick auf einen Eintrag führt die Aktion ebenfalls direkt aus. Das Fenster 
 
 | Parameter | Beschreibung |
 | :--- | :--- |
-| *(ohne)* | Öffnet das Auswahlfenster (Herunterfahren vorbelegt) |
+| *(ohne)* | Öffnet das Auswahlfenster (und startet ggf. den Hintergrunddienst) |
+| `--background` | Startet minimiert im System-Tray *(für Autostart; Aliase: `--tray`, `/tray`, `--hidden`)* |
+| `--settings` | Öffnet direkt das Einstellungsfenster *(Alias: `/settings`)* |
 | `--screen-off` | Schaltet den Bildschirm sofort aus, ohne ein Fenster anzuzeigen *(Aliase: `/screen-off`, `--screen`, `-s`, `screenoff`, `--monitor-off`)* |
 | `--force` | Erzwingt das Schließen offener Programme (`/f`) bei Herunterfahren/Neustart *(Aliase: `/f`, `-f`)* |
-| `--dry-run` | Testmodus — zeigt nur an, welcher Befehl ausgeführt würde *(Aliase: `--test`, `/test`)* |
+| `--dry-run` | Testmodus — führt keine echte Aktion aus und verändert keine Einstellungen *(Aliase: `--test`, `/test`)* |
 | `--help` | Zeigt die Kurz-Hilfe an *(Aliase: `-h`, `/?`, `/h`)* |
+
+### Konfiguration
+
+Einstellungen werden unter `%APPDATA%\PowerMenu\settings.ini` gespeichert; der Autostart-Status liegt direkt unter `HKCU\Software\Microsoft\Windows\CurrentVersion\Run\PowerMenu`.
 
 ### Beispiel: Verknüpfung „Bildschirm aus“
 
