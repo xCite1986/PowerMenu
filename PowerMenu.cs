@@ -47,6 +47,7 @@ namespace PowerMenuApp
         public const int WS_EX_TOPMOST = 0x00000008;
 
         public const int DWMWA_WINDOW_CORNER_PREFERENCE = 33;
+        public const int DWMWCP_DONOTROUND = 1;
         public const int DWMWCP_ROUND = 2;
         public const int DWMWA_USE_IMMERSIVE_DARK_MODE = 20;
 
@@ -273,23 +274,455 @@ namespace PowerMenuApp
         }
     }
 
+    internal sealed class ThemePalette
+    {
+        public string Id { get; set; }
+        public string Name { get; set; }
+        public bool IsDark { get; set; }
+        public bool IsClassic { get; set; }
+        public bool UseDwmRound { get; set; }
+        public int CardRadius { get; set; }
+        public int ButtonRadius { get; set; }
+        public int OuterRadius { get; set; }
+        public string FontFamily { get; set; }
+        public string BoldFontFamily { get; set; }
+
+        public Color BgColor { get; set; }
+        public Color OuterBorderColor { get; set; }
+        public Color DividerColor { get; set; }
+        public Color HeaderBgStart { get; set; }
+        public Color HeaderBgEnd { get; set; }
+        public Color HeaderTextColor { get; set; }
+        public Color TitleTextColor { get; set; }
+        public Color SubtitleTextColor { get; set; }
+        public Color MutedTextColor { get; set; }
+        public Color CardBg { get; set; }
+        public Color CardBorder { get; set; }
+        public Color SelectedRowTextColor { get; set; }
+        public Color SelectedRowSubColor { get; set; }
+        public Color ButtonHoverBg { get; set; }
+        public Color ButtonPressedBg { get; set; }
+        public Color IconBoxIdleBg { get; set; }
+        public Color IconIdleColor { get; set; }
+        public Color BadgeIdleBg { get; set; }
+        public Color BadgeIdleBorder { get; set; }
+        public Color ToggleOffBg { get; set; }
+
+        public Color PrimaryAccent { get; set; }
+        public Color PrimaryHover { get; set; }
+        public Color PrimaryPressed { get; set; }
+        public Color AccentGreen { get; set; }
+        public Color AccentAmber { get; set; }
+        public Color AccentRed { get; set; }
+
+        public Color ShutdownAccent { get; set; }
+        public Color RestartAccent { get; set; }
+        public Color LogoffAccent { get; set; }
+        public Color ScreenOffAccent { get; set; }
+    }
+
     internal static class UiTheme
     {
-        public static readonly Color BgColor = Color.FromArgb(26, 26, 30);
-        public static readonly Color OuterBorderColor = Color.FromArgb(54, 54, 62);
-        public static readonly Color DividerColor = Color.FromArgb(42, 42, 48);
-        public static readonly Color TitleTextColor = Color.FromArgb(243, 244, 246);
-        public static readonly Color SubtitleTextColor = Color.FromArgb(156, 163, 175);
-        public static readonly Color MutedTextColor = Color.FromArgb(120, 122, 132);
-        public static readonly Color CardBg = Color.FromArgb(34, 34, 40);
-        public static readonly Color CardBorder = Color.FromArgb(46, 46, 54);
-        public static readonly Color ButtonHoverBg = Color.FromArgb(52, 52, 60);
-        public static readonly Color ButtonPressedBg = Color.FromArgb(64, 64, 74);
-        public static readonly Color AccentBlue = Color.FromArgb(59, 130, 246);
-        public static readonly Color AccentGreen = Color.FromArgb(34, 197, 94);
-        public static readonly Color AccentAmber = Color.FromArgb(245, 158, 11);
-        public static readonly Color AccentRed = Color.FromArgb(239, 68, 68);
-        public static readonly Color AccentTeal = Color.FromArgb(20, 184, 166);
+        public static readonly ThemePalette[] Themes = new ThemePalette[]
+        {
+            new ThemePalette
+            {
+                Id = "dark",
+                Name = "Dark",
+                IsDark = true,
+                IsClassic = false,
+                UseDwmRound = true,
+                CardRadius = 10,
+                ButtonRadius = 7,
+                OuterRadius = 12,
+                FontFamily = "Segoe UI",
+                BoldFontFamily = "Segoe UI Semibold",
+                BgColor = Color.FromArgb(26, 26, 30),
+                OuterBorderColor = Color.FromArgb(54, 54, 62),
+                DividerColor = Color.FromArgb(42, 42, 48),
+                HeaderBgStart = Color.FromArgb(26, 26, 30),
+                HeaderBgEnd = Color.FromArgb(26, 26, 30),
+                HeaderTextColor = Color.FromArgb(243, 244, 246),
+                TitleTextColor = Color.FromArgb(243, 244, 246),
+                SubtitleTextColor = Color.FromArgb(156, 163, 175),
+                MutedTextColor = Color.FromArgb(120, 122, 132),
+                CardBg = Color.FromArgb(34, 34, 40),
+                CardBorder = Color.FromArgb(46, 46, 54),
+                SelectedRowTextColor = Color.White,
+                SelectedRowSubColor = Color.FromArgb(200, 206, 216),
+                ButtonHoverBg = Color.FromArgb(52, 52, 60),
+                ButtonPressedBg = Color.FromArgb(64, 64, 74),
+                IconBoxIdleBg = Color.FromArgb(46, 46, 54),
+                IconIdleColor = Color.FromArgb(196, 200, 210),
+                BadgeIdleBg = Color.FromArgb(44, 44, 52),
+                BadgeIdleBorder = Color.FromArgb(62, 62, 72),
+                ToggleOffBg = Color.FromArgb(62, 62, 72),
+                PrimaryAccent = Color.FromArgb(59, 130, 246),
+                PrimaryHover = Color.FromArgb(96, 165, 250),
+                PrimaryPressed = Color.FromArgb(37, 99, 235),
+                AccentGreen = Color.FromArgb(34, 197, 94),
+                AccentAmber = Color.FromArgb(245, 158, 11),
+                AccentRed = Color.FromArgb(239, 68, 68),
+                ShutdownAccent = Color.FromArgb(239, 68, 68),
+                RestartAccent = Color.FromArgb(245, 158, 11),
+                LogoffAccent = Color.FromArgb(59, 130, 246),
+                ScreenOffAccent = Color.FromArgb(20, 184, 166)
+            },
+            new ThemePalette
+            {
+                Id = "classic",
+                Name = "Windows Classic",
+                IsDark = false,
+                IsClassic = true,
+                UseDwmRound = false,
+                CardRadius = 0,
+                ButtonRadius = 0,
+                OuterRadius = 0,
+                FontFamily = "Tahoma",
+                BoldFontFamily = "Tahoma",
+                BgColor = Color.FromArgb(192, 192, 192),
+                OuterBorderColor = Color.FromArgb(128, 128, 128),
+                DividerColor = Color.FromArgb(128, 128, 128),
+                HeaderBgStart = Color.FromArgb(0, 0, 128),
+                HeaderBgEnd = Color.FromArgb(16, 132, 208),
+                HeaderTextColor = Color.White,
+                TitleTextColor = Color.Black,
+                SubtitleTextColor = Color.FromArgb(64, 64, 64),
+                MutedTextColor = Color.FromArgb(64, 64, 64),
+                CardBg = Color.FromArgb(212, 208, 200),
+                CardBorder = Color.FromArgb(128, 128, 128),
+                SelectedRowTextColor = Color.Black,
+                SelectedRowSubColor = Color.FromArgb(32, 32, 32),
+                ButtonHoverBg = Color.FromArgb(224, 220, 214),
+                ButtonPressedBg = Color.FromArgb(184, 180, 172),
+                IconBoxIdleBg = Color.FromArgb(192, 192, 192),
+                IconIdleColor = Color.FromArgb(40, 40, 40),
+                BadgeIdleBg = Color.FromArgb(192, 192, 192),
+                BadgeIdleBorder = Color.FromArgb(128, 128, 128),
+                ToggleOffBg = Color.FromArgb(128, 128, 128),
+                PrimaryAccent = Color.FromArgb(0, 0, 128),
+                PrimaryHover = Color.FromArgb(16, 60, 150),
+                PrimaryPressed = Color.FromArgb(0, 0, 96),
+                AccentGreen = Color.FromArgb(0, 112, 0),
+                AccentAmber = Color.FromArgb(148, 86, 0),
+                AccentRed = Color.FromArgb(180, 0, 0),
+                ShutdownAccent = Color.FromArgb(180, 0, 0),
+                RestartAccent = Color.FromArgb(176, 102, 0),
+                LogoffAccent = Color.FromArgb(0, 0, 148),
+                ScreenOffAccent = Color.FromArgb(0, 108, 108)
+            },
+            new ThemePalette
+            {
+                Id = "win10",
+                Name = "Windows 10",
+                IsDark = true,
+                IsClassic = false,
+                UseDwmRound = false,
+                CardRadius = 0,
+                ButtonRadius = 0,
+                OuterRadius = 0,
+                FontFamily = "Segoe UI",
+                BoldFontFamily = "Segoe UI Semibold",
+                BgColor = Color.FromArgb(31, 31, 31),
+                OuterBorderColor = Color.FromArgb(0, 120, 215),
+                DividerColor = Color.FromArgb(52, 52, 52),
+                HeaderBgStart = Color.FromArgb(31, 31, 31),
+                HeaderBgEnd = Color.FromArgb(31, 31, 31),
+                HeaderTextColor = Color.White,
+                TitleTextColor = Color.White,
+                SubtitleTextColor = Color.FromArgb(180, 180, 180),
+                MutedTextColor = Color.FromArgb(140, 140, 140),
+                CardBg = Color.FromArgb(43, 43, 43),
+                CardBorder = Color.FromArgb(62, 62, 62),
+                SelectedRowTextColor = Color.White,
+                SelectedRowSubColor = Color.FromArgb(224, 224, 224),
+                ButtonHoverBg = Color.FromArgb(61, 61, 61),
+                ButtonPressedBg = Color.FromArgb(78, 78, 78),
+                IconBoxIdleBg = Color.FromArgb(56, 56, 56),
+                IconIdleColor = Color.FromArgb(220, 220, 220),
+                BadgeIdleBg = Color.FromArgb(54, 54, 54),
+                BadgeIdleBorder = Color.FromArgb(76, 76, 76),
+                ToggleOffBg = Color.FromArgb(88, 88, 88),
+                PrimaryAccent = Color.FromArgb(0, 120, 215),
+                PrimaryHover = Color.FromArgb(26, 134, 219),
+                PrimaryPressed = Color.FromArgb(0, 95, 175),
+                AccentGreen = Color.FromArgb(16, 196, 105),
+                AccentAmber = Color.FromArgb(255, 185, 0),
+                AccentRed = Color.FromArgb(232, 17, 35),
+                ShutdownAccent = Color.FromArgb(232, 17, 35),
+                RestartAccent = Color.FromArgb(255, 140, 0),
+                LogoffAccent = Color.FromArgb(0, 120, 215),
+                ScreenOffAccent = Color.FromArgb(0, 178, 148)
+            },
+            new ThemePalette
+            {
+                Id = "win11",
+                Name = "Windows 11",
+                IsDark = false,
+                IsClassic = false,
+                UseDwmRound = true,
+                CardRadius = 8,
+                ButtonRadius = 6,
+                OuterRadius = 12,
+                FontFamily = "Segoe UI",
+                BoldFontFamily = "Segoe UI Semibold",
+                BgColor = Color.FromArgb(243, 243, 243),
+                OuterBorderColor = Color.FromArgb(204, 204, 204),
+                DividerColor = Color.FromArgb(226, 226, 226),
+                HeaderBgStart = Color.FromArgb(243, 243, 243),
+                HeaderBgEnd = Color.FromArgb(243, 243, 243),
+                HeaderTextColor = Color.FromArgb(26, 26, 26),
+                TitleTextColor = Color.FromArgb(26, 26, 26),
+                SubtitleTextColor = Color.FromArgb(95, 95, 95),
+                MutedTextColor = Color.FromArgb(115, 115, 115),
+                CardBg = Color.White,
+                CardBorder = Color.FromArgb(224, 224, 224),
+                SelectedRowTextColor = Color.FromArgb(18, 18, 18),
+                SelectedRowSubColor = Color.FromArgb(72, 72, 72),
+                ButtonHoverBg = Color.FromArgb(232, 232, 232),
+                ButtonPressedBg = Color.FromArgb(218, 218, 218),
+                IconBoxIdleBg = Color.FromArgb(242, 242, 245),
+                IconIdleColor = Color.FromArgb(76, 76, 84),
+                BadgeIdleBg = Color.FromArgb(242, 242, 245),
+                BadgeIdleBorder = Color.FromArgb(214, 214, 220),
+                ToggleOffBg = Color.FromArgb(138, 138, 144),
+                PrimaryAccent = Color.FromArgb(0, 103, 192),
+                PrimaryHover = Color.FromArgb(24, 118, 201),
+                PrimaryPressed = Color.FromArgb(0, 82, 156),
+                AccentGreen = Color.FromArgb(15, 123, 15),
+                AccentAmber = Color.FromArgb(157, 93, 0),
+                AccentRed = Color.FromArgb(196, 43, 28),
+                ShutdownAccent = Color.FromArgb(196, 43, 28),
+                RestartAccent = Color.FromArgb(202, 106, 0),
+                LogoffAccent = Color.FromArgb(0, 103, 192),
+                ScreenOffAccent = Color.FromArgb(0, 133, 120)
+            },
+            new ThemePalette
+            {
+                Id = "nord",
+                Name = "Nord",
+                IsDark = true,
+                IsClassic = false,
+                UseDwmRound = true,
+                CardRadius = 10,
+                ButtonRadius = 7,
+                OuterRadius = 12,
+                FontFamily = "Segoe UI",
+                BoldFontFamily = "Segoe UI Semibold",
+                BgColor = Color.FromArgb(46, 52, 64),
+                OuterBorderColor = Color.FromArgb(76, 86, 106),
+                DividerColor = Color.FromArgb(62, 70, 86),
+                HeaderBgStart = Color.FromArgb(46, 52, 64),
+                HeaderBgEnd = Color.FromArgb(46, 52, 64),
+                HeaderTextColor = Color.FromArgb(236, 239, 244),
+                TitleTextColor = Color.FromArgb(236, 239, 244),
+                SubtitleTextColor = Color.FromArgb(182, 192, 208),
+                MutedTextColor = Color.FromArgb(142, 154, 174),
+                CardBg = Color.FromArgb(59, 66, 82),
+                CardBorder = Color.FromArgb(72, 81, 100),
+                SelectedRowTextColor = Color.FromArgb(248, 250, 252),
+                SelectedRowSubColor = Color.FromArgb(216, 222, 233),
+                ButtonHoverBg = Color.FromArgb(76, 86, 106),
+                ButtonPressedBg = Color.FromArgb(88, 99, 120),
+                IconBoxIdleBg = Color.FromArgb(67, 76, 94),
+                IconIdleColor = Color.FromArgb(216, 222, 233),
+                BadgeIdleBg = Color.FromArgb(67, 76, 94),
+                BadgeIdleBorder = Color.FromArgb(86, 98, 120),
+                ToggleOffBg = Color.FromArgb(76, 86, 106),
+                PrimaryAccent = Color.FromArgb(136, 192, 208),
+                PrimaryHover = Color.FromArgb(152, 204, 218),
+                PrimaryPressed = Color.FromArgb(112, 168, 186),
+                AccentGreen = Color.FromArgb(163, 190, 140),
+                AccentAmber = Color.FromArgb(235, 203, 139),
+                AccentRed = Color.FromArgb(191, 97, 106),
+                ShutdownAccent = Color.FromArgb(191, 97, 106),
+                RestartAccent = Color.FromArgb(235, 203, 139),
+                LogoffAccent = Color.FromArgb(129, 161, 193),
+                ScreenOffAccent = Color.FromArgb(136, 192, 208)
+            },
+            new ThemePalette
+            {
+                Id = "espresso",
+                Name = "Espresso",
+                IsDark = false,
+                IsClassic = false,
+                UseDwmRound = true,
+                CardRadius = 11,
+                ButtonRadius = 8,
+                OuterRadius = 14,
+                FontFamily = "Segoe UI",
+                BoldFontFamily = "Segoe UI Semibold",
+                BgColor = Color.FromArgb(246, 240, 230),
+                OuterBorderColor = Color.FromArgb(212, 198, 178),
+                DividerColor = Color.FromArgb(226, 215, 198),
+                HeaderBgStart = Color.FromArgb(246, 240, 230),
+                HeaderBgEnd = Color.FromArgb(246, 240, 230),
+                HeaderTextColor = Color.FromArgb(62, 44, 34),
+                TitleTextColor = Color.FromArgb(62, 44, 34),
+                SubtitleTextColor = Color.FromArgb(118, 96, 82),
+                MutedTextColor = Color.FromArgb(136, 114, 98),
+                CardBg = Color.FromArgb(255, 252, 247),
+                CardBorder = Color.FromArgb(225, 214, 198),
+                SelectedRowTextColor = Color.FromArgb(46, 32, 24),
+                SelectedRowSubColor = Color.FromArgb(92, 72, 58),
+                ButtonHoverBg = Color.FromArgb(234, 224, 209),
+                ButtonPressedBg = Color.FromArgb(222, 210, 192),
+                IconBoxIdleBg = Color.FromArgb(240, 232, 220),
+                IconIdleColor = Color.FromArgb(106, 82, 68),
+                BadgeIdleBg = Color.FromArgb(240, 232, 220),
+                BadgeIdleBorder = Color.FromArgb(216, 204, 186),
+                ToggleOffBg = Color.FromArgb(168, 152, 134),
+                PrimaryAccent = Color.FromArgb(180, 101, 74),
+                PrimaryHover = Color.FromArgb(196, 116, 88),
+                PrimaryPressed = Color.FromArgb(156, 84, 60),
+                AccentGreen = Color.FromArgb(74, 124, 89),
+                AccentAmber = Color.FromArgb(174, 114, 28),
+                AccentRed = Color.FromArgb(184, 72, 64),
+                ShutdownAccent = Color.FromArgb(184, 72, 64),
+                RestartAccent = Color.FromArgb(192, 120, 42),
+                LogoffAccent = Color.FromArgb(78, 116, 146),
+                ScreenOffAccent = Color.FromArgb(74, 132, 106)
+            },
+            new ThemePalette
+            {
+                Id = "forest",
+                Name = "Waldgrün",
+                IsDark = true,
+                IsClassic = false,
+                UseDwmRound = true,
+                CardRadius = 11,
+                ButtonRadius = 8,
+                OuterRadius = 14,
+                FontFamily = "Segoe UI",
+                BoldFontFamily = "Segoe UI Semibold",
+                BgColor = Color.FromArgb(22, 32, 27),
+                OuterBorderColor = Color.FromArgb(52, 74, 62),
+                DividerColor = Color.FromArgb(38, 54, 46),
+                HeaderBgStart = Color.FromArgb(22, 32, 27),
+                HeaderBgEnd = Color.FromArgb(22, 32, 27),
+                HeaderTextColor = Color.FromArgb(232, 243, 237),
+                TitleTextColor = Color.FromArgb(232, 243, 237),
+                SubtitleTextColor = Color.FromArgb(160, 186, 172),
+                MutedTextColor = Color.FromArgb(124, 150, 136),
+                CardBg = Color.FromArgb(31, 45, 38),
+                CardBorder = Color.FromArgb(46, 66, 56),
+                SelectedRowTextColor = Color.FromArgb(244, 250, 246),
+                SelectedRowSubColor = Color.FromArgb(202, 224, 212),
+                ButtonHoverBg = Color.FromArgb(46, 66, 56),
+                ButtonPressedBg = Color.FromArgb(58, 82, 68),
+                IconBoxIdleBg = Color.FromArgb(40, 58, 49),
+                IconIdleColor = Color.FromArgb(182, 208, 194),
+                BadgeIdleBg = Color.FromArgb(40, 58, 49),
+                BadgeIdleBorder = Color.FromArgb(58, 82, 70),
+                ToggleOffBg = Color.FromArgb(58, 80, 68),
+                PrimaryAccent = Color.FromArgb(82, 183, 136),
+                PrimaryHover = Color.FromArgb(104, 198, 154),
+                PrimaryPressed = Color.FromArgb(64, 158, 114),
+                AccentGreen = Color.FromArgb(116, 198, 157),
+                AccentAmber = Color.FromArgb(233, 196, 106),
+                AccentRed = Color.FromArgb(231, 111, 81),
+                ShutdownAccent = Color.FromArgb(231, 111, 81),
+                RestartAccent = Color.FromArgb(233, 196, 106),
+                LogoffAccent = Color.FromArgb(114, 176, 198),
+                ScreenOffAccent = Color.FromArgb(82, 183, 136)
+            },
+            new ThemePalette
+            {
+                Id = "synthwave",
+                Name = "Synthwave",
+                IsDark = true,
+                IsClassic = false,
+                UseDwmRound = true,
+                CardRadius = 11,
+                ButtonRadius = 8,
+                OuterRadius = 14,
+                FontFamily = "Segoe UI",
+                BoldFontFamily = "Segoe UI Semibold",
+                BgColor = Color.FromArgb(26, 16, 44),
+                OuterBorderColor = Color.FromArgb(104, 58, 162),
+                DividerColor = Color.FromArgb(56, 34, 88),
+                HeaderBgStart = Color.FromArgb(26, 16, 44),
+                HeaderBgEnd = Color.FromArgb(26, 16, 44),
+                HeaderTextColor = Color.FromArgb(250, 240, 255),
+                TitleTextColor = Color.FromArgb(250, 240, 255),
+                SubtitleTextColor = Color.FromArgb(188, 164, 218),
+                MutedTextColor = Color.FromArgb(148, 122, 182),
+                CardBg = Color.FromArgb(39, 24, 63),
+                CardBorder = Color.FromArgb(72, 44, 112),
+                SelectedRowTextColor = Color.White,
+                SelectedRowSubColor = Color.FromArgb(228, 212, 246),
+                ButtonHoverBg = Color.FromArgb(62, 38, 98),
+                ButtonPressedBg = Color.FromArgb(78, 48, 122),
+                IconBoxIdleBg = Color.FromArgb(54, 34, 86),
+                IconIdleColor = Color.FromArgb(218, 196, 244),
+                BadgeIdleBg = Color.FromArgb(54, 34, 86),
+                BadgeIdleBorder = Color.FromArgb(88, 54, 134),
+                ToggleOffBg = Color.FromArgb(76, 48, 116),
+                PrimaryAccent = Color.FromArgb(255, 77, 148),
+                PrimaryHover = Color.FromArgb(255, 108, 168),
+                PrimaryPressed = Color.FromArgb(224, 54, 124),
+                AccentGreen = Color.FromArgb(56, 232, 180),
+                AccentAmber = Color.FromArgb(255, 184, 77),
+                AccentRed = Color.FromArgb(255, 77, 148),
+                ShutdownAccent = Color.FromArgb(255, 77, 148),
+                RestartAccent = Color.FromArgb(255, 184, 77),
+                LogoffAccent = Color.FromArgb(168, 120, 255),
+                ScreenOffAccent = Color.FromArgb(56, 189, 248)
+            }
+        };
+
+        private static ThemePalette _current = Themes[0];
+
+        public static ThemePalette Current
+        {
+            get { return _current; }
+        }
+
+        public static ThemePalette FindById(string id)
+        {
+            if (!string.IsNullOrEmpty(id))
+            {
+                string key = id.Trim().ToLowerInvariant();
+                for (int i = 0; i < Themes.Length; i++)
+                {
+                    if (Themes[i].Id == key)
+                        return Themes[i];
+                }
+            }
+            return Themes[0];
+        }
+
+        public static void SetTheme(string id)
+        {
+            _current = FindById(id);
+        }
+
+        public static Color BgColor { get { return _current.BgColor; } }
+        public static Color OuterBorderColor { get { return _current.OuterBorderColor; } }
+        public static Color DividerColor { get { return _current.DividerColor; } }
+        public static Color TitleTextColor { get { return _current.TitleTextColor; } }
+        public static Color SubtitleTextColor { get { return _current.SubtitleTextColor; } }
+        public static Color MutedTextColor { get { return _current.MutedTextColor; } }
+        public static Color CardBg { get { return _current.CardBg; } }
+        public static Color CardBorder { get { return _current.CardBorder; } }
+        public static Color ButtonHoverBg { get { return _current.ButtonHoverBg; } }
+        public static Color ButtonPressedBg { get { return _current.ButtonPressedBg; } }
+        public static Color AccentBlue { get { return _current.PrimaryAccent; } }
+        public static Color AccentGreen { get { return _current.AccentGreen; } }
+        public static Color AccentAmber { get { return _current.AccentAmber; } }
+        public static Color AccentRed { get { return _current.AccentRed; } }
+
+        public static Color GetActionAccent(PowerActionKind kind)
+        {
+            switch (kind)
+            {
+                case PowerActionKind.Shutdown: return _current.ShutdownAccent;
+                case PowerActionKind.Restart: return _current.RestartAccent;
+                case PowerActionKind.Logoff: return _current.LogoffAccent;
+                case PowerActionKind.ScreenOff: return _current.ScreenOffAccent;
+                default: return _current.PrimaryAccent;
+            }
+        }
 
         public static float GetInitialScale()
         {
@@ -323,10 +756,18 @@ namespace PowerMenuApp
 
         public static Font CreateFont(string preferredFamily, float sizePt, FontStyle style)
         {
+            string family = preferredFamily;
+            if (_current.IsClassic)
+            {
+                family = _current.FontFamily;
+                if (preferredFamily.Contains("Semibold"))
+                    style |= FontStyle.Bold;
+            }
+
             try
             {
-                Font f = new Font(preferredFamily, sizePt, style, GraphicsUnit.Point);
-                if (f.Name.Equals(preferredFamily, StringComparison.OrdinalIgnoreCase))
+                Font f = new Font(family, sizePt, style, GraphicsUnit.Point);
+                if (f.Name.Equals(family, StringComparison.OrdinalIgnoreCase))
                     return f;
                 f.Dispose();
             }
@@ -340,16 +781,85 @@ namespace PowerMenuApp
         {
             try
             {
-                int darkMode = 1;
+                int darkMode = _current.IsDark ? 1 : 0;
                 NativeMethods.DwmSetWindowAttribute(handle, NativeMethods.DWMWA_USE_IMMERSIVE_DARK_MODE, ref darkMode, sizeof(int));
 
-                int cornerPref = NativeMethods.DWMWCP_ROUND;
+                int cornerPref = _current.UseDwmRound ? NativeMethods.DWMWCP_ROUND : NativeMethods.DWMWCP_DONOTROUND;
                 int hr = NativeMethods.DwmSetWindowAttribute(handle, NativeMethods.DWMWA_WINDOW_CORNER_PREFERENCE, ref cornerPref, sizeof(int));
-                return hr == 0;
+                return _current.UseDwmRound && hr == 0;
             }
             catch
             {
                 return false;
+            }
+        }
+
+        public static void DrawClassicBevel(Graphics g, Rectangle rect, bool sunken, bool outerWindow)
+        {
+            Color tlOuter = sunken ? Color.FromArgb(128, 128, 128) : (outerWindow ? Color.FromArgb(223, 223, 223) : Color.White);
+            Color tlInner = sunken ? Color.FromArgb(64, 64, 64) : Color.White;
+            Color brOuter = sunken ? Color.White : Color.FromArgb(64, 64, 64);
+            Color brInner = sunken ? Color.FromArgb(223, 223, 223) : Color.FromArgb(128, 128, 128);
+
+            if (outerWindow && !sunken)
+            {
+                tlOuter = Color.White;
+                tlInner = Color.FromArgb(223, 223, 223);
+                brOuter = Color.FromArgb(0, 0, 0);
+                brInner = Color.FromArgb(128, 128, 128);
+            }
+
+            using (Pen p1 = new Pen(tlOuter))
+            using (Pen p2 = new Pen(tlInner))
+            using (Pen p3 = new Pen(brOuter))
+            using (Pen p4 = new Pen(brInner))
+            {
+                g.DrawLine(p1, rect.Left, rect.Top, rect.Right - 1, rect.Top);
+                g.DrawLine(p1, rect.Left, rect.Top, rect.Left, rect.Bottom - 1);
+                g.DrawLine(p3, rect.Left, rect.Bottom - 1, rect.Right - 1, rect.Bottom - 1);
+                g.DrawLine(p3, rect.Right - 1, rect.Top, rect.Right - 1, rect.Bottom - 1);
+
+                g.DrawLine(p2, rect.Left + 1, rect.Top + 1, rect.Right - 2, rect.Top + 1);
+                g.DrawLine(p2, rect.Left + 1, rect.Top + 1, rect.Left + 1, rect.Bottom - 2);
+                g.DrawLine(p4, rect.Left + 1, rect.Bottom - 2, rect.Right - 2, rect.Bottom - 2);
+                g.DrawLine(p4, rect.Right - 2, rect.Top + 1, rect.Right - 2, rect.Bottom - 2);
+            }
+        }
+
+        public static void DrawHeaderBar(Graphics g, int width, int headerHeight, float scale)
+        {
+            if (_current.IsClassic)
+            {
+                Rectangle bar = new Rectangle((int)Math.Round(4 * scale), (int)Math.Round(4 * scale), width - (int)Math.Round(8 * scale), headerHeight - (int)Math.Round(6 * scale));
+                using (LinearGradientBrush lgb = new LinearGradientBrush(bar, _current.HeaderBgStart, _current.HeaderBgEnd, LinearGradientMode.Horizontal))
+                {
+                    g.FillRectangle(lgb, bar);
+                }
+            }
+            else
+            {
+                using (Pen divPen = new Pen(_current.DividerColor, 1f))
+                {
+                    g.DrawLine(divPen, (int)Math.Round(18 * scale), headerHeight, width - (int)Math.Round(18 * scale), headerHeight);
+                }
+            }
+        }
+
+        public static void DrawOuterFrame(Graphics g, int width, int height, bool usedDwmRound, float scale)
+        {
+            if (_current.IsClassic)
+            {
+                DrawClassicBevel(g, new Rectangle(0, 0, width, height), false, true);
+                return;
+            }
+
+            Rectangle borderRect = new Rectangle(0, 0, width - 1, height - 1);
+            int outerRadius = _current.UseDwmRound ? (usedDwmRound ? (int)Math.Round(8 * scale) : (int)Math.Round(_current.OuterRadius * scale)) : 0;
+            float penWidth = _current.Id == "win10" ? 1.0f : 1.0f;
+            using (GraphicsPath borderPath = CreateRoundedRect(borderRect, outerRadius))
+            using (Pen borderPen = new Pen(_current.OuterBorderColor, penWidth))
+            {
+                g.DrawPath(borderPen, borderPath);
             }
         }
 
@@ -397,10 +907,30 @@ namespace PowerMenuApp
 
         public static void DrawCloseIcon(Graphics g, Rectangle rect, float scale, bool hovered, bool pressed)
         {
+            if (_current.IsClassic)
+            {
+                using (Brush b = new SolidBrush(Color.FromArgb(192, 192, 192)))
+                {
+                    g.FillRectangle(b, rect);
+                }
+                DrawClassicBevel(g, rect, pressed, false);
+                int shift = pressed ? 1 : 0;
+                int cx0 = rect.Left + rect.Width / 2 + shift;
+                int cy0 = rect.Top + rect.Height / 2 + shift;
+                int h0 = (int)Math.Round(4.5f * scale);
+                using (Pen p = new Pen(Color.Black, Math.Max(1.6f, 1.8f * scale)))
+                {
+                    g.DrawLine(p, cx0 - h0, cy0 - h0, cx0 + h0, cy0 + h0);
+                    g.DrawLine(p, cx0 + h0, cy0 - h0, cx0 - h0, cy0 + h0);
+                }
+                return;
+            }
+
             if (hovered || pressed)
             {
                 Color bg = pressed ? ButtonPressedBg : ButtonHoverBg;
-                using (GraphicsPath path = CreateRoundedRect(rect, (int)Math.Round(7 * scale)))
+                int r = (int)Math.Round(_current.ButtonRadius * scale);
+                using (GraphicsPath path = CreateRoundedRect(rect, r))
                 using (Brush b = new SolidBrush(bg))
                 {
                     g.FillPath(b, path);
@@ -422,24 +952,46 @@ namespace PowerMenuApp
 
         public static void DrawGearIcon(Graphics g, Rectangle rect, float scale, bool hovered, bool pressed)
         {
-            if (hovered || pressed)
+            Color holeColor;
+            Color color;
+
+            if (_current.IsClassic)
             {
-                Color bg = pressed ? ButtonPressedBg : ButtonHoverBg;
-                using (GraphicsPath path = CreateRoundedRect(rect, (int)Math.Round(7 * scale)))
-                using (Brush b = new SolidBrush(bg))
+                using (Brush b = new SolidBrush(Color.FromArgb(192, 192, 192)))
                 {
-                    g.FillPath(b, path);
+                    g.FillRectangle(b, rect);
                 }
+                DrawClassicBevel(g, rect, pressed, false);
+                color = Color.Black;
+                holeColor = Color.FromArgb(192, 192, 192);
+            }
+            else
+            {
+                if (hovered || pressed)
+                {
+                    Color bg = pressed ? ButtonPressedBg : ButtonHoverBg;
+                    int r = (int)Math.Round(_current.ButtonRadius * scale);
+                    using (GraphicsPath path = CreateRoundedRect(rect, r))
+                    using (Brush b = new SolidBrush(bg))
+                    {
+                        g.FillPath(b, path);
+                    }
+                    holeColor = bg;
+                }
+                else
+                {
+                    holeColor = BgColor;
+                }
+                color = hovered ? TitleTextColor : MutedTextColor;
             }
 
-            Color color = hovered ? TitleTextColor : MutedTextColor;
-            float cx = rect.Left + rect.Width / 2f;
-            float cy = rect.Top + rect.Height / 2f;
-            float outerR = 7.4f * scale;
-            float midR = 5.4f * scale;
-            float innerR = 2.6f * scale;
+            int shift = (_current.IsClassic && pressed) ? 1 : 0;
+            float cx = rect.Left + rect.Width / 2f + shift;
+            float cy = rect.Top + rect.Height / 2f + shift;
+            float outerR = 7.0f * scale;
+            float midR = 5.1f * scale;
+            float innerR = 2.4f * scale;
 
-            // 8 rounded gear teeth around a crisp ring
             const int teeth = 8;
             using (GraphicsPath gp = new GraphicsPath())
             {
@@ -461,7 +1013,7 @@ namespace PowerMenuApp
                 }
             }
 
-            using (Brush hole = new SolidBrush(hovered || pressed ? (pressed ? ButtonPressedBg : ButtonHoverBg) : BgColor))
+            using (Brush hole = new SolidBrush(holeColor))
             {
                 g.FillEllipse(hole, cx - innerR, cy - innerR, innerR * 2f, innerR * 2f);
             }
@@ -484,12 +1036,14 @@ namespace PowerMenuApp
         public int HotkeyModifiers { get; set; }
         public Keys HotkeyKey { get; set; }
         public bool BackgroundEnabled { get; set; }
+        public string ThemeId { get; set; }
 
         public AppSettings()
         {
             HotkeyModifiers = DefaultModifiers;
             HotkeyKey = DefaultKey;
             BackgroundEnabled = true;
+            ThemeId = "dark";
         }
 
         public static string SettingsDirectory
@@ -561,6 +1115,10 @@ namespace PowerMenuApp
                                 s.BackgroundEnabled = boolVal;
                             }
                             break;
+
+                        case "theme":
+                            s.ThemeId = UiTheme.FindById(v).Id;
+                            break;
                     }
                 }
             }
@@ -585,6 +1143,7 @@ namespace PowerMenuApp
             sb.AppendLine("hotkey_modifiers=" + HotkeyModifiers);
             sb.AppendLine("hotkey_key=" + ((int)HotkeyKey));
             sb.AppendLine("background_enabled=" + (BackgroundEnabled ? "true" : "false"));
+            sb.AppendLine("theme=" + UiTheme.FindById(ThemeId).Id);
             File.WriteAllText(SettingsFilePath, sb.ToString(), new UTF8Encoding(false));
         }
 
@@ -1191,7 +1750,7 @@ namespace PowerMenuApp
                     Title = "Bildschirm aus",
                     Subtitle = "Bei Mausbewegung wieder an",
                     ShortcutLabel = "4",
-                    Accent = UiTheme.AccentTeal
+                    Accent = UiTheme.Current.ScreenOffAccent
                 }
             };
 
@@ -1229,6 +1788,18 @@ namespace PowerMenuApp
         {
             _hotkeyModifiers = modifiers;
             _hotkeyKey = key;
+        }
+
+        public void ApplyTheme()
+        {
+            BackColor = UiTheme.BgColor;
+            if (IsHandleCreated)
+            {
+                _usedDwmRound = UiTheme.ApplyDwmRounding(Handle);
+                ApplyWindowRegionIfNeeded();
+            }
+            ApplyDpiLayout(IsHandleCreated ? UiTheme.GetWindowScale(Handle) : UiTheme.GetInitialScale());
+            Invalidate();
         }
 
         public void PrepareAndShow()
@@ -1440,21 +2011,24 @@ namespace PowerMenuApp
             _scale = Math.Max(1.0f, Math.Min(3.0f, scale));
 
             DisposeFonts();
-            _headerFont = UiTheme.CreateFont("Segoe UI Semibold", 11.0f, FontStyle.Regular);
-            _titleFont = UiTheme.CreateFont("Segoe UI Semibold", 10.5f, FontStyle.Regular);
-            _subtitleFont = UiTheme.CreateFont("Segoe UI", 8.5f, FontStyle.Regular);
-            _badgeFont = UiTheme.CreateFont("Segoe UI Semibold", 7.8f, FontStyle.Regular);
-            _footerFont = UiTheme.CreateFont("Segoe UI", 8.0f, FontStyle.Regular);
+            string bFont = UiTheme.Current.BoldFontFamily;
+            string rFont = UiTheme.Current.FontFamily;
+            _headerFont = UiTheme.CreateFont(bFont, UiTheme.Current.IsClassic ? 9.5f : 11.0f, FontStyle.Regular);
+            _titleFont = UiTheme.CreateFont(bFont, UiTheme.Current.IsClassic ? 9.2f : 10.5f, FontStyle.Regular);
+            _subtitleFont = UiTheme.CreateFont(rFont, UiTheme.Current.IsClassic ? 8.0f : 8.5f, FontStyle.Regular);
+            _badgeFont = UiTheme.CreateFont(bFont, UiTheme.Current.IsClassic ? 7.6f : 7.8f, FontStyle.Regular);
+            _footerFont = UiTheme.CreateFont(rFont, UiTheme.Current.IsClassic ? 7.8f : 8.0f, FontStyle.Regular);
 
             int width = S(396);
             int padX = S(18);
-            int headerHeight = S(50);
+            int headerHeight = UiTheme.Current.IsClassic ? S(34) : S(50);
             int topAfterHeader = headerHeight + S(12);
             int rowHeight = S(62);
             int rowGap = S(8);
-            int btnSize = S(30);
+            int btnSize = UiTheme.Current.IsClassic ? S(22) : S(30);
+            int rightMargin = UiTheme.Current.IsClassic ? S(9) : S(12);
 
-            _closeRect = new Rectangle(width - S(12) - btnSize, (headerHeight - btnSize) / 2, btnSize, btnSize);
+            _closeRect = new Rectangle(width - rightMargin - btnSize, UiTheme.Current.IsClassic ? (S(4) + (headerHeight - S(6) - btnSize) / 2) : (headerHeight - btnSize) / 2, btnSize, btnSize);
             _gearRect = _showSettingsButton
                 ? new Rectangle(_closeRect.Left - S(4) - btnSize, _closeRect.Top, btnSize, btnSize)
                 : Rectangle.Empty;
@@ -1474,13 +2048,13 @@ namespace PowerMenuApp
 
         private void ApplyWindowRegionIfNeeded()
         {
-            if (_usedDwmRound)
+            if (_usedDwmRound || UiTheme.Current.OuterRadius <= 0)
             {
                 Region = null;
                 return;
             }
 
-            using (GraphicsPath path = UiTheme.CreateRoundedRect(new Rectangle(0, 0, Width, Height), S(12)))
+            using (GraphicsPath path = UiTheme.CreateRoundedRect(new Rectangle(0, 0, Width, Height), S(UiTheme.Current.OuterRadius)))
             {
                 Region = new Region(path);
             }
@@ -1797,19 +2371,21 @@ namespace PowerMenuApp
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
-            g.Clear(UiTheme.BgColor);
+            ThemePalette theme = UiTheme.Current;
+            g.Clear(theme.BgColor);
+
+            int headerH = theme.IsClassic ? S(34) : S(50);
+            UiTheme.DrawHeaderBar(g, Width, headerH, _scale);
 
             int rightReserve = _showSettingsButton ? S(92) : S(60);
-            Rectangle headerTextRect = new Rectangle(S(20), S(1), Width - rightReserve, S(49));
-            using (Brush titleBrush = new SolidBrush(UiTheme.TitleTextColor))
+            int titleLeft = theme.IsClassic ? S(12) : S(20);
+            int titleTop = theme.IsClassic ? S(4) : S(1);
+            int titleHeight = theme.IsClassic ? headerH - S(6) : S(49);
+            Rectangle headerTextRect = new Rectangle(titleLeft, titleTop, Width - rightReserve, titleHeight);
+            using (Brush titleBrush = new SolidBrush(theme.HeaderTextColor))
             using (StringFormat sf = new StringFormat { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Near })
             {
                 g.DrawString(_dryRun ? "Energieoptionen (Test)" : "Energieoptionen", _headerFont, titleBrush, headerTextRect, sf);
-            }
-
-            using (Pen divPen = new Pen(UiTheme.DividerColor, 1f))
-            {
-                g.DrawLine(divPen, S(18), S(50), Width - S(18), S(50));
             }
 
             if (_showSettingsButton)
@@ -1825,51 +2401,71 @@ namespace PowerMenuApp
             }
 
             Rectangle footerRect = new Rectangle(S(14), Height - S(36), Width - S(28), S(28));
-            using (Brush footerBrush = new SolidBrush(UiTheme.MutedTextColor))
+            using (Brush footerBrush = new SolidBrush(theme.MutedTextColor))
             using (StringFormat sf = new StringFormat { LineAlignment = StringAlignment.Center, Alignment = StringAlignment.Center })
             {
                 g.DrawString("↑↓ Auswählen   ·   Enter Ausführen   ·   Esc Abbrechen", _footerFont, footerBrush, footerRect, sf);
             }
 
-            Rectangle borderRect = new Rectangle(0, 0, Width - 1, Height - 1);
-            int outerRadius = _usedDwmRound ? S(8) : S(12);
-            using (GraphicsPath borderPath = UiTheme.CreateRoundedRect(borderRect, outerRadius))
-            using (Pen borderPen = new Pen(UiTheme.OuterBorderColor, 1f))
-            {
-                g.DrawPath(borderPen, borderPath);
-            }
+            UiTheme.DrawOuterFrame(g, Width, Height, _usedDwmRound, _scale);
         }
 
         private void DrawActionRow(Graphics g, Rectangle rect, PowerActionItem item, bool isSelected, bool isPressed)
         {
-            int radius = S(10);
-            Color fill;
-            Color border;
-            float borderWidth;
+            ThemePalette theme = UiTheme.Current;
+            Color accent = UiTheme.GetActionAccent(item.Kind);
+            int radius = S(theme.CardRadius);
 
-            if (isSelected)
+            if (theme.IsClassic)
             {
-                int tintAlpha = isPressed ? 48 : 34;
-                fill = UiTheme.BlendColors(UiTheme.CardBg, item.Accent, tintAlpha / 255f);
-                border = Color.FromArgb(isPressed ? 235 : 200, item.Accent.R, item.Accent.G, item.Accent.B);
-                borderWidth = Math.Max(1.4f, 1.5f * _scale);
+                Color cFill = isSelected
+                    ? UiTheme.BlendColors(theme.CardBg, accent, isPressed ? 0.16f : 0.10f)
+                    : theme.CardBg;
+                using (Brush fillBrush = new SolidBrush(cFill))
+                {
+                    g.FillRectangle(fillBrush, rect);
+                }
+                UiTheme.DrawClassicBevel(g, rect, isPressed, false);
+                if (isSelected)
+                {
+                    Rectangle focusRect = new Rectangle(rect.Left + S(4), rect.Top + S(4), rect.Width - S(8), rect.Height - S(8));
+                    using (Pen fp = new Pen(accent, 1f))
+                    {
+                        fp.DashStyle = DashStyle.Dot;
+                        g.DrawRectangle(fp, focusRect);
+                    }
+                }
             }
             else
             {
-                fill = UiTheme.CardBg;
-                border = UiTheme.CardBorder;
-                borderWidth = 1f;
-            }
+                Color fill;
+                Color border;
+                float borderWidth;
 
-            using (GraphicsPath rowPath = UiTheme.CreateRoundedRect(rect, radius))
-            {
-                using (Brush fillBrush = new SolidBrush(fill))
+                if (isSelected)
                 {
-                    g.FillPath(fillBrush, rowPath);
+                    float tint = theme.IsDark ? (isPressed ? 0.19f : 0.13f) : (isPressed ? 0.14f : 0.09f);
+                    fill = UiTheme.BlendColors(theme.CardBg, accent, tint);
+                    border = Color.FromArgb(isPressed ? 235 : (theme.IsDark ? 205 : 195), accent.R, accent.G, accent.B);
+                    borderWidth = Math.Max(1.4f, 1.5f * _scale);
                 }
-                using (Pen borderPen = new Pen(border, borderWidth))
+                else
                 {
-                    g.DrawPath(borderPen, rowPath);
+                    fill = theme.CardBg;
+                    border = theme.CardBorder;
+                    borderWidth = 1f;
+                }
+
+                using (GraphicsPath rowPath = UiTheme.CreateRoundedRect(rect, radius))
+                {
+                    using (Brush fillBrush = new SolidBrush(fill))
+                    {
+                        g.FillPath(fillBrush, rowPath);
+                    }
+                    using (Pen borderPen = new Pen(border, borderWidth))
+                    {
+                        g.DrawPath(borderPen, rowPath);
+                    }
                 }
             }
 
@@ -1882,14 +2478,24 @@ namespace PowerMenuApp
             );
 
             Color iconBg = isSelected
-                ? Color.FromArgb(46, item.Accent.R, item.Accent.G, item.Accent.B)
-                : Color.FromArgb(46, 46, 54);
-            Color iconColor = isSelected ? item.Accent : Color.FromArgb(196, 200, 210);
+                ? Color.FromArgb(theme.IsDark ? 48 : 34, accent.R, accent.G, accent.B)
+                : theme.IconBoxIdleBg;
+            Color iconColor = isSelected ? accent : theme.IconIdleColor;
 
-            using (GraphicsPath iconPath = UiTheme.CreateRoundedRect(iconBox, S(9)))
-            using (Brush iconBgBrush = new SolidBrush(iconBg))
+            if (theme.IsClassic)
             {
-                g.FillPath(iconBgBrush, iconPath);
+                using (Brush iconBgBrush = new SolidBrush(iconBg))
+                    g.FillRectangle(iconBgBrush, iconBox);
+                UiTheme.DrawClassicBevel(g, iconBox, true, false);
+            }
+            else
+            {
+                int iconRadius = theme.CardRadius > 0 ? S(Math.Max(4, theme.CardRadius - 1)) : 0;
+                using (GraphicsPath iconPath = UiTheme.CreateRoundedRect(iconBox, iconRadius))
+                using (Brush iconBgBrush = new SolidBrush(iconBg))
+                {
+                    g.FillPath(iconBgBrush, iconPath);
+                }
             }
 
             DrawActionIcon(g, item.Kind, iconBox, iconColor);
@@ -1905,26 +2511,42 @@ namespace PowerMenuApp
                 badgeH
             );
 
-            Color badgeBg = isSelected
-                ? Color.FromArgb(52, item.Accent.R, item.Accent.G, item.Accent.B)
-                : Color.FromArgb(44, 44, 52);
-            Color badgeBorder = isSelected
-                ? Color.FromArgb(120, item.Accent.R, item.Accent.G, item.Accent.B)
-                : Color.FromArgb(62, 62, 72);
-            Color badgeFg = isSelected ? UiTheme.TitleTextColor : UiTheme.MutedTextColor;
-
-            using (GraphicsPath badgePath = UiTheme.CreateRoundedRect(badgeRect, S(6)))
+            if (theme.IsClassic)
             {
-                using (Brush b = new SolidBrush(badgeBg))
-                    g.FillPath(b, badgePath);
-                using (Pen p = new Pen(badgeBorder, 1f))
-                    g.DrawPath(p, badgePath);
+                Color bBg = isSelected ? accent : theme.BadgeIdleBg;
+                using (Brush b = new SolidBrush(bBg))
+                    g.FillRectangle(b, badgeRect);
+                UiTheme.DrawClassicBevel(g, badgeRect, !isSelected, false);
+                using (Brush fg = new SolidBrush(isSelected ? Color.White : Color.Black))
+                using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                {
+                    g.DrawString(badgeText, _badgeFont, fg, badgeRect, sf);
+                }
             }
-
-            using (Brush fg = new SolidBrush(badgeFg))
-            using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            else
             {
-                g.DrawString(badgeText, _badgeFont, fg, badgeRect, sf);
+                Color badgeBg = isSelected
+                    ? Color.FromArgb(theme.IsDark ? 56 : 36, accent.R, accent.G, accent.B)
+                    : theme.BadgeIdleBg;
+                Color badgeBorder = isSelected
+                    ? Color.FromArgb(theme.IsDark ? 128 : 138, accent.R, accent.G, accent.B)
+                    : theme.BadgeIdleBorder;
+                Color badgeFg = isSelected ? (theme.IsDark ? theme.TitleTextColor : accent) : theme.MutedTextColor;
+                int br = theme.ButtonRadius > 0 ? S(Math.Max(3, theme.ButtonRadius - 1)) : 0;
+
+                using (GraphicsPath badgePath = UiTheme.CreateRoundedRect(badgeRect, br))
+                {
+                    using (Brush b = new SolidBrush(badgeBg))
+                        g.FillPath(b, badgePath);
+                    using (Pen p = new Pen(badgeBorder, 1f))
+                        g.DrawPath(p, badgePath);
+                }
+
+                using (Brush fg = new SolidBrush(badgeFg))
+                using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                {
+                    g.DrawString(badgeText, _badgeFont, fg, badgeRect, sf);
+                }
             }
 
             int textLeft = iconBox.Right + S(14);
@@ -1932,8 +2554,8 @@ namespace PowerMenuApp
             Rectangle titleRect = new Rectangle(textLeft, rect.Top + S(11), textWidth, S(22));
             Rectangle subRect = new Rectangle(textLeft, rect.Top + S(32), textWidth, S(18));
 
-            using (Brush tb = new SolidBrush(isSelected ? Color.White : UiTheme.TitleTextColor))
-            using (Brush sb = new SolidBrush(isSelected ? Color.FromArgb(200, 206, 216) : UiTheme.SubtitleTextColor))
+            using (Brush tb = new SolidBrush(isSelected ? theme.SelectedRowTextColor : theme.TitleTextColor))
+            using (Brush sb = new SolidBrush(isSelected ? theme.SelectedRowSubColor : theme.SubtitleTextColor))
             using (StringFormat sf = new StringFormat { LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
             {
                 g.DrawString(item.Title, _titleFont, tb, titleRect, sf);
@@ -2030,6 +2652,8 @@ namespace PowerMenuApp
         private bool _pendingBackground;
         private bool _pendingAutoStart;
         private bool _pendingAdminMode;
+        private string _pendingThemeId;
+        private readonly string _initialThemeId;
         private readonly bool _isRunningAsAdmin;
         private bool _isRecording = false;
         private string _statusMessage = "";
@@ -2052,8 +2676,11 @@ namespace PowerMenuApp
         private Rectangle _bgCardRect;
         private Rectangle _autoCardRect;
         private Rectangle _adminCardRect;
+        private Rectangle[] _themeRects;
         private Rectangle _cancelBtnRect;
         private Rectangle _saveBtnRect;
+        private int _hoveredThemeIndex = -1;
+        private int _pressedThemeIndex = -1;
 
         private enum HitTarget
         {
@@ -2065,6 +2692,7 @@ namespace PowerMenuApp
             BgCard,
             AutoCard,
             AdminCard,
+            ThemeCard,
             CancelBtn,
             SaveBtn
         }
@@ -2077,6 +2705,7 @@ namespace PowerMenuApp
         public bool SelectedBackground { get { return _pendingBackground; } }
         public bool SelectedAutoStart { get { return _pendingAutoStart; } }
         public bool SelectedAdminMode { get { return _pendingAdminMode; } }
+        public string SelectedThemeId { get { return _pendingThemeId; } }
 
         public Func<int, Keys, string> HotkeyValidator { get; set; }
 
@@ -2092,6 +2721,10 @@ namespace PowerMenuApp
             _pendingBackground = currentSettings.BackgroundEnabled;
             _pendingAutoStart = autoStartEnabled;
             _pendingAdminMode = adminModeEnabled;
+            _initialThemeId = UiTheme.FindById(currentSettings.ThemeId).Id;
+            _pendingThemeId = _initialThemeId;
+            _themeRects = new Rectangle[UiTheme.Themes.Length];
+            UiTheme.SetTheme(_pendingThemeId);
 
             UpdateDefaultStatus();
 
@@ -2216,58 +2849,74 @@ namespace PowerMenuApp
             _scale = Math.Max(1.0f, Math.Min(3.0f, scale));
 
             DisposeFonts();
-            _headerFont = UiTheme.CreateFont("Segoe UI Semibold", 11.0f, FontStyle.Regular);
-            _sectionFont = UiTheme.CreateFont("Segoe UI Semibold", 8.5f, FontStyle.Regular);
-            _titleFont = UiTheme.CreateFont("Segoe UI Semibold", 9.8f, FontStyle.Regular);
-            _subtitleFont = UiTheme.CreateFont("Segoe UI", 8.2f, FontStyle.Regular);
-            _badgeFont = UiTheme.CreateFont("Segoe UI Semibold", 9.5f, FontStyle.Regular);
-            _btnFont = UiTheme.CreateFont("Segoe UI Semibold", 8.8f, FontStyle.Regular);
+            string bFont = UiTheme.Current.BoldFontFamily;
+            string rFont = UiTheme.Current.FontFamily;
+            _headerFont = UiTheme.CreateFont(bFont, UiTheme.Current.IsClassic ? 9.5f : 11.0f, FontStyle.Regular);
+            _sectionFont = UiTheme.CreateFont(bFont, UiTheme.Current.IsClassic ? 8.0f : 8.5f, FontStyle.Regular);
+            _titleFont = UiTheme.CreateFont(bFont, UiTheme.Current.IsClassic ? 9.0f : 9.6f, FontStyle.Regular);
+            _subtitleFont = UiTheme.CreateFont(rFont, UiTheme.Current.IsClassic ? 7.8f : 8.1f, FontStyle.Regular);
+            _badgeFont = UiTheme.CreateFont(bFont, UiTheme.Current.IsClassic ? 9.0f : 9.5f, FontStyle.Regular);
+            _btnFont = UiTheme.CreateFont(bFont, UiTheme.Current.IsClassic ? 8.2f : 8.8f, FontStyle.Regular);
 
-            int width = S(476);
+            int width = S(508);
             int padX = S(20);
             int innerW = width - padX * 2;
-            int headerH = S(50);
-            int btnSize = S(30);
+            int headerH = UiTheme.Current.IsClassic ? S(34) : S(50);
+            int btnSize = UiTheme.Current.IsClassic ? S(22) : S(30);
+            int rightMargin = UiTheme.Current.IsClassic ? S(9) : S(12);
 
-            _closeRect = new Rectangle(width - S(12) - btnSize, (headerH - btnSize) / 2, btnSize, btnSize);
+            _closeRect = new Rectangle(width - rightMargin - btnSize, UiTheme.Current.IsClassic ? (S(4) + (headerH - S(6) - btnSize) / 2) : (headerH - btnSize) / 2, btnSize, btnSize);
 
-            int y = headerH + S(16);
-            // Hotkey section label drawn at y, box below
-            y += S(22);
-            _hotkeyBoxRect = new Rectangle(padX, y, innerW, S(50));
+            int y = headerH + S(12);
+            y += S(20);
+            _hotkeyBoxRect = new Rectangle(padX, y, innerW, S(44));
 
-            int actionBtnH = S(32);
-            int resetW = S(96);
-            int changeW = S(124);
-            _changeBtnRect = new Rectangle(padX, y + S(58), changeW, actionBtnH);
-            _resetBtnRect = new Rectangle(_changeBtnRect.Right + S(8), y + S(58), resetW, actionBtnH);
+            int actionBtnH = S(30);
+            int resetW = S(92);
+            int changeW = S(118);
+            _changeBtnRect = new Rectangle(padX, y + S(51), changeW, actionBtnH);
+            _resetBtnRect = new Rectangle(_changeBtnRect.Right + S(8), y + S(51), resetW, actionBtnH);
 
-            y = _changeBtnRect.Bottom + S(44); // room for helper + status text
+            y = _changeBtnRect.Bottom + S(42);
 
-            _bgCardRect = new Rectangle(padX, y, innerW, S(58));
-            y = _bgCardRect.Bottom + S(10);
-            _autoCardRect = new Rectangle(padX, y, innerW, S(58));
-            y = _autoCardRect.Bottom + S(10);
-            _adminCardRect = new Rectangle(padX, y, innerW, S(58));
-            y = _adminCardRect.Bottom + S(20);
+            _bgCardRect = new Rectangle(padX, y, innerW, S(54));
+            y = _bgCardRect.Bottom + S(8);
+            _autoCardRect = new Rectangle(padX, y, innerW, S(54));
+            y = _autoCardRect.Bottom + S(8);
+            _adminCardRect = new Rectangle(padX, y, innerW, S(54));
+            y = _adminCardRect.Bottom + S(32); // space for "Fenster-Thema" label
+
+            int cols = 4;
+            int gap = S(8);
+            int cardW = (innerW - gap * (cols - 1)) / cols;
+            int cardH = S(54);
+            for (int i = 0; i < _themeRects.Length; i++)
+            {
+                int col = i % cols;
+                int row = i / cols;
+                _themeRects[i] = new Rectangle(padX + col * (cardW + gap), y + row * (cardH + gap), cardW, cardH);
+            }
+
+            int themeRows = (_themeRects.Length + cols - 1) / cols;
+            y = y + themeRows * cardH + (themeRows - 1) * gap + S(18);
 
             int footerBtnW = S(104);
             int footerBtnH = S(34);
             _saveBtnRect = new Rectangle(width - padX - footerBtnW, y, footerBtnW, footerBtnH);
             _cancelBtnRect = new Rectangle(_saveBtnRect.Left - S(10) - footerBtnW, y, footerBtnW, footerBtnH);
 
-            ClientSize = new Size(width, _saveBtnRect.Bottom + S(18));
+            ClientSize = new Size(width, _saveBtnRect.Bottom + S(16));
         }
 
         private void ApplyWindowRegionIfNeeded()
         {
-            if (_usedDwmRound)
+            if (_usedDwmRound || UiTheme.Current.OuterRadius <= 0)
             {
                 Region = null;
                 return;
             }
 
-            using (GraphicsPath path = UiTheme.CreateRoundedRect(new Rectangle(0, 0, Width, Height), S(12)))
+            using (GraphicsPath path = UiTheme.CreateRoundedRect(new Rectangle(0, 0, Width, Height), S(UiTheme.Current.OuterRadius)))
             {
                 Region = new Region(path);
             }
@@ -2330,6 +2979,7 @@ namespace PowerMenuApp
 
             if (keyData == Keys.Escape)
             {
+                UiTheme.SetTheme(_initialThemeId);
                 DialogResult = DialogResult.Cancel;
                 Close();
                 return true;
@@ -2362,6 +3012,34 @@ namespace PowerMenuApp
             Close();
         }
 
+        private void ApplyLiveTheme(string themeId)
+        {
+            _pendingThemeId = UiTheme.FindById(themeId).Id;
+            UiTheme.SetTheme(_pendingThemeId);
+            BackColor = UiTheme.BgColor;
+            if (IsHandleCreated)
+            {
+                _usedDwmRound = UiTheme.ApplyDwmRounding(Handle);
+                ApplyWindowRegionIfNeeded();
+            }
+            ApplyDpiLayout(IsHandleCreated ? UiTheme.GetWindowScale(Handle) : UiTheme.GetInitialScale());
+            if (!_isRecording)
+            {
+                UpdateDefaultStatus();
+            }
+            Invalidate();
+        }
+
+        private int HitTestTheme(Point p)
+        {
+            for (int i = 0; i < _themeRects.Length; i++)
+            {
+                if (_themeRects[i].Contains(p))
+                    return i;
+            }
+            return -1;
+        }
+
         private HitTarget HitTest(Point p)
         {
             if (_closeRect.Contains(p)) return HitTarget.Close;
@@ -2371,6 +3049,7 @@ namespace PowerMenuApp
             if (_bgCardRect.Contains(p)) return HitTarget.BgCard;
             if (_autoCardRect.Contains(p)) return HitTarget.AutoCard;
             if (_adminCardRect.Contains(p)) return HitTarget.AdminCard;
+            if (HitTestTheme(p) >= 0) return HitTarget.ThemeCard;
             if (_cancelBtnRect.Contains(p)) return HitTarget.CancelBtn;
             if (_saveBtnRect.Contains(p)) return HitTarget.SaveBtn;
             return HitTarget.None;
@@ -2380,9 +3059,11 @@ namespace PowerMenuApp
         {
             base.OnMouseMove(e);
             HitTarget h = HitTest(e.Location);
-            if (h != _hovered)
+            int th = HitTestTheme(e.Location);
+            if (h != _hovered || th != _hoveredThemeIndex)
             {
                 _hovered = h;
+                _hoveredThemeIndex = th;
                 Cursor = h == HitTarget.None ? Cursors.Default : Cursors.Hand;
                 Invalidate();
             }
@@ -2391,9 +3072,10 @@ namespace PowerMenuApp
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
-            if (_hovered != HitTarget.None)
+            if (_hovered != HitTarget.None || _hoveredThemeIndex != -1)
             {
                 _hovered = HitTarget.None;
+                _hoveredThemeIndex = -1;
                 Cursor = Cursors.Default;
                 Invalidate();
             }
@@ -2409,6 +3091,7 @@ namespace PowerMenuApp
             if (h != HitTarget.None)
             {
                 _pressed = h;
+                _pressedThemeIndex = HitTestTheme(e.Location);
                 Invalidate();
                 return;
             }
@@ -2424,8 +3107,11 @@ namespace PowerMenuApp
                 return;
 
             HitTarget pressed = _pressed;
+            int pressedTheme = _pressedThemeIndex;
             _pressed = HitTarget.None;
+            _pressedThemeIndex = -1;
             HitTarget released = HitTest(e.Location);
+            int releasedTheme = HitTestTheme(e.Location);
 
             if (pressed != HitTarget.None && pressed == released)
             {
@@ -2433,9 +3119,18 @@ namespace PowerMenuApp
                 {
                     case HitTarget.Close:
                     case HitTarget.CancelBtn:
+                        UiTheme.SetTheme(_initialThemeId);
                         DialogResult = DialogResult.Cancel;
                         Close();
                         return;
+
+                    case HitTarget.ThemeCard:
+                        if (pressedTheme >= 0 && pressedTheme == releasedTheme && pressedTheme < UiTheme.Themes.Length)
+                        {
+                            ApplyLiveTheme(UiTheme.Themes[pressedTheme].Id);
+                            return;
+                        }
+                        break;
 
                     case HitTarget.HotkeyBox:
                     case HitTarget.ChangeBtn:
@@ -2486,26 +3181,25 @@ namespace PowerMenuApp
             g.TextRenderingHint = TextRenderingHint.ClearTypeGridFit;
             g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
-            g.Clear(UiTheme.BgColor);
+            ThemePalette theme = UiTheme.Current;
+            g.Clear(theme.BgColor);
 
             // Header
-            Rectangle headerRect = new Rectangle(S(20), S(1), Width - S(68), S(49));
-            using (Brush tb = new SolidBrush(UiTheme.TitleTextColor))
+            int headerH = theme.IsClassic ? S(34) : S(50);
+            UiTheme.DrawHeaderBar(g, Width, headerH, _scale);
+
+            Rectangle headerRect = new Rectangle(theme.IsClassic ? S(12) : S(20), theme.IsClassic ? S(4) : S(1), Width - S(72), theme.IsClassic ? headerH - S(6) : S(49));
+            using (Brush tb = new SolidBrush(theme.HeaderTextColor))
             using (StringFormat sf = new StringFormat { LineAlignment = StringAlignment.Center })
             {
                 g.DrawString("Einstellungen", _headerFont, tb, headerRect, sf);
             }
 
-            using (Pen div = new Pen(UiTheme.DividerColor, 1f))
-            {
-                g.DrawLine(div, S(18), S(50), Width - S(18), S(50));
-            }
-
             UiTheme.DrawCloseIcon(g, _closeRect, _scale, _hovered == HitTarget.Close, _pressed == HitTarget.Close);
 
             // Hotkey Section Label
-            Rectangle sectionRect = new Rectangle(S(20), S(64), Width - S(40), S(20));
-            using (Brush sb = new SolidBrush(UiTheme.SubtitleTextColor))
+            Rectangle sectionRect = new Rectangle(S(20), headerH + S(11), Width - S(40), S(18));
+            using (Brush sb = new SolidBrush(theme.SubtitleTextColor))
             using (StringFormat sf = new StringFormat { LineAlignment = StringAlignment.Center })
             {
                 g.DrawString("Globaler Hotkey (Menü öffnen / nach ≥ 1 s schließen)", _sectionFont, sb, sectionRect, sf);
@@ -2513,16 +3207,25 @@ namespace PowerMenuApp
 
             // Hotkey Display / Recorder Box
             Color boxBorder = _isRecording
-                ? UiTheme.AccentAmber
-                : (_hovered == HitTarget.HotkeyBox ? UiTheme.AccentBlue : UiTheme.CardBorder);
+                ? theme.AccentAmber
+                : (_hovered == HitTarget.HotkeyBox ? theme.PrimaryAccent : theme.CardBorder);
             Color boxBg = _isRecording
-                ? UiTheme.BlendColors(UiTheme.CardBg, UiTheme.AccentAmber, 0.14f)
-                : UiTheme.CardBg;
+                ? UiTheme.BlendColors(theme.CardBg, theme.AccentAmber, 0.14f)
+                : theme.CardBg;
 
-            using (GraphicsPath bp = UiTheme.CreateRoundedRect(_hotkeyBoxRect, S(10)))
+            if (theme.IsClassic)
             {
-                using (Brush b = new SolidBrush(boxBg)) g.FillPath(b, bp);
-                using (Pen p = new Pen(boxBorder, _isRecording ? Math.Max(1.5f, 1.6f * _scale) : 1.1f)) g.DrawPath(p, bp);
+                using (Brush b = new SolidBrush(_isRecording ? Color.FromArgb(255, 250, 210) : Color.White))
+                    g.FillRectangle(b, _hotkeyBoxRect);
+                UiTheme.DrawClassicBevel(g, _hotkeyBoxRect, true, false);
+            }
+            else
+            {
+                using (GraphicsPath bp = UiTheme.CreateRoundedRect(_hotkeyBoxRect, S(theme.CardRadius)))
+                {
+                    using (Brush b = new SolidBrush(boxBg)) g.FillPath(b, bp);
+                    using (Pen p = new Pen(boxBorder, _isRecording ? Math.Max(1.5f, 1.6f * _scale) : 1.1f)) g.DrawPath(p, bp);
+                }
             }
 
             string hotkeyText = _isRecording
@@ -2530,7 +3233,7 @@ namespace PowerMenuApp
                 : AppSettings.FormatHotkey(_pendingModifiers, _pendingKey);
 
             using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (Brush hb = new SolidBrush(_isRecording ? UiTheme.AccentAmber : Color.White))
+            using (Brush hb = new SolidBrush(_isRecording ? theme.AccentAmber : theme.TitleTextColor))
             {
                 g.DrawString(hotkeyText, _badgeFont, hb, _hotkeyBoxRect, sf);
             }
@@ -2542,9 +3245,9 @@ namespace PowerMenuApp
                 _hovered == HitTarget.ResetBtn, _pressed == HitTarget.ResetBtn);
 
             // Helper + live status lines
-            Rectangle helperRect = new Rectangle(S(20), _changeBtnRect.Bottom + S(7), Width - S(40), S(16));
-            Rectangle statusRect = new Rectangle(S(20), helperRect.Bottom + S(2), Width - S(40), S(18));
-            using (Brush m = new SolidBrush(UiTheme.MutedTextColor))
+            Rectangle helperRect = new Rectangle(S(20), _changeBtnRect.Bottom + S(6), Width - S(40), S(16));
+            Rectangle statusRect = new Rectangle(S(20), helperRect.Bottom + S(1), Width - S(40), S(17));
+            using (Brush m = new SolidBrush(theme.MutedTextColor))
             using (Brush st = new SolidBrush(_statusColor))
             using (StringFormat sf = new StringFormat { LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
             {
@@ -2552,7 +3255,7 @@ namespace PowerMenuApp
                 g.DrawString(_statusMessage, _subtitleFont, st, statusRect, sf);
             }
 
-            // Checkbox Cards
+            // Toggle Cards
             DrawToggleCard(g, _bgCardRect, "Im Hintergrund weiterlaufen",
                 "Bleibt im Tray aktiv, damit der Hotkey jederzeit funktioniert.",
                 _pendingBackground, _hovered == HitTarget.BgCard, _pressed == HitTarget.BgCard);
@@ -2565,11 +3268,30 @@ namespace PowerMenuApp
                 "Startet per Aufgabenplanung mit Admin-Rechten (einmal UAC).",
                 _pendingAdminMode, _hovered == HitTarget.AdminCard, _pressed == HitTarget.AdminCard);
 
-            // Footer Buttons
-            using (Pen div2 = new Pen(UiTheme.DividerColor, 1f))
+            // Theme Picker Section
+            Rectangle themeLabelRect = new Rectangle(S(20), _adminCardRect.Bottom + S(10), Width - S(40), S(18));
+            using (Brush sb = new SolidBrush(theme.SubtitleTextColor))
+            using (StringFormat sf = new StringFormat { LineAlignment = StringAlignment.Center })
             {
-                int divY = _saveBtnRect.Top - S(11);
-                g.DrawLine(div2, S(18), divY, Width - S(18), divY);
+                g.DrawString("Fenster-Thema (Live-Vorschau)", _sectionFont, sb, themeLabelRect, sf);
+            }
+
+            for (int i = 0; i < UiTheme.Themes.Length; i++)
+            {
+                DrawThemeCard(g, _themeRects[i], UiTheme.Themes[i],
+                    UiTheme.Themes[i].Id == _pendingThemeId,
+                    i == _hoveredThemeIndex,
+                    i == _pressedThemeIndex);
+            }
+
+            // Footer Buttons
+            if (!theme.IsClassic)
+            {
+                using (Pen div2 = new Pen(theme.DividerColor, 1f))
+                {
+                    int divY = _saveBtnRect.Top - S(10);
+                    g.DrawLine(div2, S(18), divY, Width - S(18), divY);
+                }
             }
 
             DrawButton(g, _cancelBtnRect, "Abbrechen", false,
@@ -2577,35 +3299,119 @@ namespace PowerMenuApp
             DrawButton(g, _saveBtnRect, "Speichern", true,
                 _hovered == HitTarget.SaveBtn, _pressed == HitTarget.SaveBtn);
 
-            // Outer border
-            Rectangle borderRect = new Rectangle(0, 0, Width - 1, Height - 1);
-            int outerRadius = _usedDwmRound ? S(8) : S(12);
-            using (GraphicsPath borderPath = UiTheme.CreateRoundedRect(borderRect, outerRadius))
-            using (Pen borderPen = new Pen(UiTheme.OuterBorderColor, 1f))
+            UiTheme.DrawOuterFrame(g, Width, Height, _usedDwmRound, _scale);
+        }
+
+        private void DrawThemeCard(Graphics g, Rectangle rect, ThemePalette palette, bool selected, bool hovered, bool pressed)
+        {
+            ThemePalette cur = UiTheme.Current;
+            int radius = S(Math.Min(cur.CardRadius, 8));
+
+            if (cur.IsClassic)
             {
-                g.DrawPath(borderPen, borderPath);
+                using (Brush b = new SolidBrush(selected ? UiTheme.BlendColors(cur.CardBg, cur.PrimaryAccent, 0.14f) : cur.CardBg))
+                    g.FillRectangle(b, rect);
+                UiTheme.DrawClassicBevel(g, rect, selected || pressed, false);
+            }
+            else
+            {
+                Color bg = selected
+                    ? UiTheme.BlendColors(cur.CardBg, cur.PrimaryAccent, cur.IsDark ? 0.18f : 0.10f)
+                    : (hovered ? UiTheme.BlendColors(cur.CardBg, cur.TitleTextColor, 0.05f) : cur.CardBg);
+                Color border = selected
+                    ? cur.PrimaryAccent
+                    : (hovered ? UiTheme.BlendColors(cur.CardBorder, cur.TitleTextColor, 0.25f) : cur.CardBorder);
+
+                using (GraphicsPath p = UiTheme.CreateRoundedRect(rect, radius))
+                {
+                    using (Brush b = new SolidBrush(bg)) g.FillPath(b, p);
+                    using (Pen pen = new Pen(border, selected ? Math.Max(1.5f, 1.6f * _scale) : 1f)) g.DrawPath(pen, p);
+                }
+            }
+
+            // Mini preview swatch bar (background + card + accent strip)
+            int swPad = S(8);
+            int swH = S(18);
+            Rectangle swRect = new Rectangle(rect.Left + swPad, rect.Top + S(7), rect.Width - swPad * 2, swH);
+            int swRadius = palette.CardRadius > 0 ? S(4) : 0;
+
+            using (GraphicsPath sp = UiTheme.CreateRoundedRect(swRect, swRadius))
+            {
+                using (Brush bgB = new SolidBrush(palette.BgColor))
+                    g.FillPath(bgB, sp);
+
+                if (palette.IsClassic)
+                {
+                    Rectangle miniTitle = new Rectangle(swRect.Left + 1, swRect.Top + 1, swRect.Width - 2, S(5));
+                    using (Brush mt = new SolidBrush(palette.HeaderBgStart))
+                        g.FillRectangle(mt, miniTitle);
+                }
+
+                // Mini card & accent pills inside swatch
+                int cardTop = palette.IsClassic ? swRect.Top + S(8) : swRect.Top + S(4);
+                int cardH = palette.IsClassic ? S(7) : swRect.Height - S(8);
+                Rectangle miniCard = new Rectangle(swRect.Left + S(5), cardTop, swRect.Width - S(10), cardH);
+                using (GraphicsPath mcp = UiTheme.CreateRoundedRect(miniCard, palette.CardRadius > 0 ? S(2) : 0))
+                using (Brush mc = new SolidBrush(palette.CardBg))
+                    g.FillPath(mc, mcp);
+
+                int dotSize = S(6);
+                int dotY = miniCard.Top + (miniCard.Height - dotSize) / 2;
+                using (Brush d1 = new SolidBrush(palette.ShutdownAccent))
+                    g.FillEllipse(d1, miniCard.Left + S(4), dotY, dotSize, dotSize);
+                using (Brush d2 = new SolidBrush(palette.PrimaryAccent))
+                    g.FillEllipse(d2, miniCard.Left + S(13), dotY, dotSize, dotSize);
+                using (Brush d3 = new SolidBrush(palette.ScreenOffAccent))
+                    g.FillEllipse(d3, miniCard.Left + S(22), dotY, dotSize, dotSize);
+
+                using (Pen borderP = new Pen(palette.OuterBorderColor, 1f))
+                    g.DrawPath(borderP, sp);
+            }
+
+            // Theme label
+            Rectangle textRect = new Rectangle(rect.Left + S(4), swRect.Bottom + S(3), rect.Width - S(8), S(20));
+            using (Brush tb = new SolidBrush(selected ? (cur.IsDark ? Color.White : cur.PrimaryAccent) : cur.TitleTextColor))
+            using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
+            {
+                g.DrawString(palette.Name, _subtitleFont, tb, textRect, sf);
             }
         }
 
         private void DrawButton(Graphics g, Rectangle rect, string text, bool primary, bool hovered, bool pressed)
         {
+            ThemePalette theme = UiTheme.Current;
+            if (theme.IsClassic)
+            {
+                Color cBg = primary ? theme.PrimaryAccent : theme.CardBg;
+                Color cFg = primary ? Color.White : Color.Black;
+                using (Brush b = new SolidBrush(cBg)) g.FillRectangle(b, rect);
+                UiTheme.DrawClassicBevel(g, rect, pressed, false);
+                Rectangle textR = pressed ? new Rectangle(rect.X + 1, rect.Y + 1, rect.Width, rect.Height) : rect;
+                using (Brush fb = new SolidBrush(cFg))
+                using (StringFormat sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+                {
+                    g.DrawString(text, _btnFont, fb, textR, sf);
+                }
+                return;
+            }
+
             Color bg;
             Color border;
-            Color fg = UiTheme.TitleTextColor;
+            Color fg = theme.TitleTextColor;
 
             if (primary)
             {
-                bg = pressed ? Color.FromArgb(37, 99, 235) : (hovered ? Color.FromArgb(96, 165, 250) : UiTheme.AccentBlue);
+                bg = pressed ? theme.PrimaryPressed : (hovered ? theme.PrimaryHover : theme.PrimaryAccent);
                 border = bg;
-                fg = Color.White;
+                fg = (theme.Id == "nord") ? Color.FromArgb(24, 28, 36) : Color.White;
             }
             else
             {
-                bg = pressed ? UiTheme.ButtonPressedBg : (hovered ? UiTheme.ButtonHoverBg : UiTheme.CardBg);
-                border = hovered ? Color.FromArgb(80, 80, 92) : UiTheme.CardBorder;
+                bg = pressed ? theme.ButtonPressedBg : (hovered ? theme.ButtonHoverBg : theme.CardBg);
+                border = hovered ? UiTheme.BlendColors(theme.CardBorder, theme.TitleTextColor, 0.25f) : theme.CardBorder;
             }
 
-            using (GraphicsPath p = UiTheme.CreateRoundedRect(rect, S(7)))
+            using (GraphicsPath p = UiTheme.CreateRoundedRect(rect, S(theme.ButtonRadius)))
             {
                 using (Brush b = new SolidBrush(bg)) g.FillPath(b, p);
                 using (Pen pen = new Pen(border, 1f)) g.DrawPath(pen, p);
@@ -2620,45 +3426,78 @@ namespace PowerMenuApp
 
         private void DrawToggleCard(Graphics g, Rectangle rect, string title, string subtitle, bool checkedState, bool hovered, bool pressed)
         {
-            Color bg = pressed
-                ? UiTheme.BlendColors(UiTheme.CardBg, UiTheme.AccentBlue, 0.14f)
-                : (hovered ? UiTheme.BlendColors(UiTheme.CardBg, Color.White, 0.04f) : UiTheme.CardBg);
-            Color border = checkedState
-                ? Color.FromArgb(120, UiTheme.AccentBlue.R, UiTheme.AccentBlue.G, UiTheme.AccentBlue.B)
-                : (hovered ? Color.FromArgb(72, 72, 84) : UiTheme.CardBorder);
+            ThemePalette theme = UiTheme.Current;
 
-            using (GraphicsPath p = UiTheme.CreateRoundedRect(rect, S(10)))
+            if (theme.IsClassic)
             {
-                using (Brush b = new SolidBrush(bg)) g.FillPath(b, p);
-                using (Pen pen = new Pen(border, 1f)) g.DrawPath(pen, p);
+                using (Brush b = new SolidBrush(theme.CardBg)) g.FillRectangle(b, rect);
+                UiTheme.DrawClassicBevel(g, rect, pressed, false);
+            }
+            else
+            {
+                Color bg = pressed
+                    ? UiTheme.BlendColors(theme.CardBg, theme.PrimaryAccent, theme.IsDark ? 0.14f : 0.08f)
+                    : (hovered ? UiTheme.BlendColors(theme.CardBg, theme.TitleTextColor, 0.04f) : theme.CardBg);
+                Color border = checkedState
+                    ? Color.FromArgb(theme.IsDark ? 125 : 155, theme.PrimaryAccent.R, theme.PrimaryAccent.G, theme.PrimaryAccent.B)
+                    : (hovered ? UiTheme.BlendColors(theme.CardBorder, theme.TitleTextColor, 0.2f) : theme.CardBorder);
+
+                using (GraphicsPath p = UiTheme.CreateRoundedRect(rect, S(theme.CardRadius)))
+                {
+                    using (Brush b = new SolidBrush(bg)) g.FillPath(b, p);
+                    using (Pen pen = new Pen(border, 1f)) g.DrawPath(pen, p);
+                }
             }
 
-            // Modern pill toggle switch on the right
             int swW = S(38);
             int swH = S(20);
             Rectangle swRect = new Rectangle(rect.Right - S(14) - swW, rect.Top + (rect.Height - swH) / 2, swW, swH);
-            Color trackColor = checkedState ? UiTheme.AccentBlue : Color.FromArgb(62, 62, 72);
-            using (GraphicsPath tp = UiTheme.CreateRoundedRect(swRect, swH / 2))
-            using (Brush tb = new SolidBrush(trackColor))
-            {
-                g.FillPath(tb, tp);
-            }
 
-            int knobSize = S(14);
-            int knobPad = (swH - knobSize) / 2;
-            int knobX = checkedState ? (swRect.Right - knobPad - knobSize) : (swRect.Left + knobPad);
-            using (Brush kb = new SolidBrush(Color.White))
+            if (theme.IsClassic)
             {
-                g.FillEllipse(kb, knobX, swRect.Top + knobPad, knobSize, knobSize);
+                int cbSize = S(16);
+                Rectangle cbRect = new Rectangle(rect.Right - S(16) - cbSize, rect.Top + (rect.Height - cbSize) / 2, cbSize, cbSize);
+                using (Brush b = new SolidBrush(Color.White)) g.FillRectangle(b, cbRect);
+                UiTheme.DrawClassicBevel(g, cbRect, true, false);
+                if (checkedState)
+                {
+                    using (Pen cp = new Pen(Color.Black, Math.Max(1.8f, 2.0f * _scale)))
+                    {
+                        g.DrawLine(cp, cbRect.Left + S(3), cbRect.Top + S(8), cbRect.Left + S(6), cbRect.Top + S(12));
+                        g.DrawLine(cp, cbRect.Left + S(6), cbRect.Top + S(12), cbRect.Right - S(3), cbRect.Top + S(4));
+                    }
+                }
+            }
+            else
+            {
+                Color trackColor = checkedState ? theme.PrimaryAccent : theme.ToggleOffBg;
+                int tr = theme.ButtonRadius > 0 ? swH / 2 : 0;
+                using (GraphicsPath tp = UiTheme.CreateRoundedRect(swRect, tr))
+                using (Brush tb = new SolidBrush(trackColor))
+                {
+                    g.FillPath(tb, tp);
+                }
+
+                int knobSize = S(14);
+                int knobPad = (swH - knobSize) / 2;
+                int knobX = checkedState ? (swRect.Right - knobPad - knobSize) : (swRect.Left + knobPad);
+                Color knobColor = (checkedState && theme.Id == "nord") ? Color.FromArgb(24, 28, 36) : Color.White;
+                using (Brush kb = new SolidBrush(knobColor))
+                {
+                    if (theme.ButtonRadius > 0)
+                        g.FillEllipse(kb, knobX, swRect.Top + knobPad, knobSize, knobSize);
+                    else
+                        g.FillRectangle(kb, knobX, swRect.Top + knobPad, knobSize, knobSize);
+                }
             }
 
             int textLeft = rect.Left + S(14);
             int textW = swRect.Left - S(10) - textLeft;
-            Rectangle tRect = new Rectangle(textLeft, rect.Top + S(10), textW, S(20));
-            Rectangle sRect = new Rectangle(textLeft, rect.Top + S(31), textW, S(17));
+            Rectangle tRect = new Rectangle(textLeft, rect.Top + S(8), textW, S(20));
+            Rectangle sRect = new Rectangle(textLeft, rect.Top + S(28), textW, S(17));
 
-            using (Brush titleB = new SolidBrush(UiTheme.TitleTextColor))
-            using (Brush subB = new SolidBrush(UiTheme.SubtitleTextColor))
+            using (Brush titleB = new SolidBrush(theme.TitleTextColor))
+            using (Brush subB = new SolidBrush(theme.SubtitleTextColor))
             using (StringFormat sf = new StringFormat { LineAlignment = StringAlignment.Center, Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap })
             {
                 g.DrawString(title, _titleFont, titleB, tRect, sf);
@@ -2690,6 +3529,7 @@ namespace PowerMenuApp
             _showEvent = showEvent;
             _settingsEvent = settingsEvent;
             _settings = AppSettings.Load();
+            UiTheme.SetTheme(_settings.ThemeId);
 
             _host = new DaemonHostForm();
             _host.HotkeyPressed += delegate { HandleHotkeyToggle(); };
@@ -3038,6 +3878,8 @@ namespace PowerMenuApp
                     _settings.HotkeyModifiers = sf.SelectedModifiers;
                     _settings.HotkeyKey = sf.SelectedKey;
                     _settings.BackgroundEnabled = sf.SelectedBackground;
+                    _settings.ThemeId = sf.SelectedThemeId;
+                    UiTheme.SetTheme(_settings.ThemeId);
                     try
                     {
                         _settings.Save();
@@ -3139,6 +3981,7 @@ namespace PowerMenuApp
 
             ApplyHotkeyRegistration();
             _menuForm.SetConfiguredHotkey(_settings.HotkeyModifiers, _settings.HotkeyKey);
+            _menuForm.ApplyTheme();
             ShowMenu();
         }
 
@@ -3279,15 +4122,27 @@ namespace PowerMenuApp
             bool installAdminTask = false;
             bool uninstallAdminTask = false;
             bool noAutostart = false;
+            string overrideTheme = null;
 
             if (args != null)
             {
-                foreach (string raw in args)
+                for (int i = 0; i < args.Length; i++)
                 {
+                    string raw = args[i];
                     if (string.IsNullOrEmpty(raw))
                         continue;
 
                     string arg = raw.Trim().ToLowerInvariant();
+                    if ((arg == "--theme" || arg == "/theme") && i + 1 < args.Length)
+                    {
+                        overrideTheme = args[++i];
+                        continue;
+                    }
+                    if (arg.StartsWith("--theme="))
+                    {
+                        overrideTheme = arg.Substring(8);
+                        continue;
+                    }
                     switch (arg)
                     {
                         case "--screen-off":
@@ -3415,9 +4270,15 @@ namespace PowerMenuApp
             // Isolated preview mode: does not touch the running daemon, mutex, registry, or settings file
             if (dryRun)
             {
+                AppSettings previewSettings = AppSettings.Load();
+                if (!string.IsNullOrEmpty(overrideTheme))
+                {
+                    previewSettings.ThemeId = UiTheme.FindById(overrideTheme).Id;
+                }
+                UiTheme.SetTheme(previewSettings.ThemeId);
+
                 if (openSettings)
                 {
-                    AppSettings previewSettings = AppSettings.Load();
                     using (SettingsForm sf = new SettingsForm(previewSettings, AdminHelper.GetEffectiveAutoStartEnabled(), AdminHelper.IsAdminTaskInstalled(), AdminHelper.IsRunningAsAdmin(), true, "", true))
                     {
                         Application.Run(sf);
@@ -3429,10 +4290,19 @@ namespace PowerMenuApp
                 {
                     previewForm.SettingsRequested += delegate
                     {
-                        AppSettings previewSettings = AppSettings.Load();
                         using (SettingsForm sf = new SettingsForm(previewSettings, AdminHelper.GetEffectiveAutoStartEnabled(), AdminHelper.IsAdminTaskInstalled(), AdminHelper.IsRunningAsAdmin(), true, "", true))
                         {
-                            sf.ShowDialog(previewForm);
+                            if (sf.ShowDialog(previewForm) == DialogResult.OK)
+                            {
+                                previewSettings.ThemeId = sf.SelectedThemeId;
+                                UiTheme.SetTheme(previewSettings.ThemeId);
+                                previewForm.ApplyTheme();
+                            }
+                            else
+                            {
+                                UiTheme.SetTheme(previewSettings.ThemeId);
+                                previewForm.ApplyTheme();
+                            }
                         }
                     };
                     Application.Run(previewForm);
