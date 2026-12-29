@@ -1,6 +1,6 @@
 # PowerMenu
 
-Eine einfache, blitzschnelle Windows-`.exe` (~76 KB, ohne externe Abhängigkeiten) zum sofortigen **Herunterfahren**, **Neustarten**, **Abmelden** oder **Bildschirm ausschalten** — komplett per Tastatur, Maus oder globalem Hotkey bedienbar.
+Eine einfache, blitzschnelle Windows-`.exe` (~87 KB, ohne externe Abhängigkeiten) zum sofortigen **Herunterfahren**, **Neustarten**, **Abmelden** oder **Bildschirm ausschalten** — komplett per Tastatur, Maus oder globalem Hotkey bedienbar.
 
 ![PowerMenu Hauptfenster](docs/main.png)
 
@@ -19,10 +19,13 @@ Eine einfache, blitzschnelle Windows-`.exe` (~76 KB, ohne externe Abhängigkeite
   - **Toggle mit 1-Sekunden-Schutz**: Ein Druck öffnet das Menü; nochmaliges Drücken schließt es **frühestens nach 1 Sekunde** wieder.
 - **Hintergrunddienst & System-Tray**:
   - Läuft auf Wunsch lautlos im Tray weiter, sodass der Hotkey jederzeit bereitsteht.
-  - Linksklick aufs Tray-Icon öffnet das Menü; Rechtsklick bietet *Öffnen*, *Bildschirm ausschalten*, *Einstellungen…*, *Autostart* und *Beenden*.
+  - Linksklick aufs Tray-Icon öffnet das Menü; Rechtsklick bietet *Öffnen*, *Bildschirm ausschalten*, *Einstellungen…*, *Autostart*, *Als Administrator neu starten* (falls nicht erhöht) und *Beenden*.
   - Single-Instance-Schutz: Ein erneuter Aufruf von `PowerMenu.exe` weckt die laufende Instanz auf, statt ein zweites Tray-Icon zu starten.
 - **Autostart mit Windows**:
   - Per Schalter in den Einstellungen (oder im Tray-Menü) aktivierbar — trägt `"PowerMenu.exe" --background` unter `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` ein (ohne Admin-Rechte).
+- **Auch über Admin-Apps (Task Manager) nutzbar** *(optional)*:
+  - Da Windows per UIPI globale Hotkeys für normale Prozesse blockiert, sobald ein erhöhtes Fenster (z. B. Task Manager, Admin-PowerShell, Regedit) im Vordergrund ist, lässt sich in den Einstellungen **`Auch über Admin-Apps (Task Manager)`** aktivieren.
+  - Richtet einmalig per UAC eine offizielle **Aufgabenplanungs-Aufgabe** (`\PowerMenu`, `HighestAvailable`, `PT0S`) ein — danach startet PowerMenu beim Login ohne erneute UAC-Abfrage mit Admin-Rechten (und entfernt automatisch den doppelten `HKCU\...\Run`-Eintrag).
 - **Einstellungen direkt über das Zahnrad-Symbol** (⚙) oben rechts im Hauptfenster (oder Taste `O` / `,`).
 - **Zuverlässiger Fokus** auch beim Öffnen über globale Hotkeys (inkl. kurzzeitigem Startup-Fokus-Schutz).
 - **Kein versehentliches Überschreiben der Auswahl** durch einen ruhenden Mauszeiger beim Öffnen (Hover greift erst nach echter Mausbewegung).
@@ -60,6 +63,8 @@ Mausklick auf einen Eintrag führt die Aktion ebenfalls direkt aus. Das Fenster 
 | `--force` | Erzwingt das Schließen offener Programme (`/f`) bei Herunterfahren/Neustart *(Aliase: `/f`, `-f`)* |
 | `--dry-run` | Testmodus — führt keine echte Aktion aus und verändert keine Einstellungen *(Aliase: `--test`, `/test`)* |
 | `--help` | Zeigt die Kurz-Hilfe an *(Aliase: `-h`, `/?`, `/h`)* |
+| `--install-admin-task` | Erstellt/aktualisiert die Aufgabenplanungs-Aufgabe `\PowerMenu` mit Admin-Rechten *(mit `--no-autostart` bleibt der Logon-Trigger deaktiviert)* |
+| `--uninstall-admin-task` | Entfernt die Aufgabenplanungs-Aufgabe `\PowerMenu` |
 
 ### Konfiguration
 

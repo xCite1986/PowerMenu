@@ -6,6 +6,9 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Text;
 using System.IO;
 using System.Runtime.InteropServices;
+using System.Security;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
@@ -733,6 +736,268 @@ namespace PowerMenuApp
                 case Keys.Oem7: return "Ä";
                 case Keys.OemOpenBrackets: return "ß";
                 default: return key.ToString();
+            }
+        }
+    }
+
+    internal static class AdminHelper
+    {
+        public const string TaskName = "PowerMenu";
+
+        public static bool IsRunningAsAdmin()
+        {
+            try
+            {
+                using (WindowsIdentity id = WindowsIdentity.GetCurrent())
+                {
+                    WindowsPrincipal principal = new WindowsPrincipal(id);
+                    return principal.IsInRole(WindowsBuiltInRole.Administrator);
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        public static bool IsAdminTaskInstalled()
+        {
+            string output;
+            return RunSchtasks("/Query /TN \"" + TaskName + "\"", out output) == 0;
+        }
+
+        public static bool GetEffectiveAutoStartEnabled()
+        {
+            if (IsAdminTaskInstalled())
+            {
+                string xml;
+                if (RunSchtasks("/Query /TN \"" + TaskName + "\" /XML", out xml) == 0 && !string.IsNullOrEmpty(xml))
+                {
+                    int idx = xml.IndexOf("<LogonTrigger", StringComparison.OrdinalIgnoreCase);
+                    if (idx >= 0)
+                    {
+                        int endIdx = xml.IndexOf("</LogonTrigger>", idx, StringComparison.OrdinalIgnoreCase);
+                        string section = endIdx > idx ? xml.Substring(idx, endIdx - idx) : xml.Substring(idx);
+                        if (section.IndexOf("<Enabled>false</Enabled>", StringComparison.OrdinalIgnoreCase) >= 0)
+                            return false;
+                        return true;
+                    }
+                    return false;
+                }
+            }
+
+            return AppSettings.GetAutoStartEnabled();
+        }
+
+        public static string BuildTaskXml(string exePath, bool withLogonTrigger, string userSid)
+        {
+            string escapedExe = SecurityElement.Escape(exePath);
+            string escapedSid = SecurityElement.Escape(userSid);
+            string enabledText = withLogonTrigger ? "true" : "false";
+
+            StringBuilder sb = new StringBuilder();
+            sb.AppendLine("<?xml version=\"1.0\" encoding=\"UTF-16\"?>");
+            sb.AppendLine("<Task version=\"1.2\" xmlns=\"http://schemas.microsoft.com/windows/2004/02/mit/task\">");
+            sb.AppendLine("  <RegistrationInfo>");
+            sb.AppendLine("    <Description>PowerMenu Hintergrunddienst (mit Admin-Rechten, damit der Hotkey auch über Task Manager und Admin-Apps funktioniert).</Description>");
+            sb.AppendLine("  </RegistrationInfo>");
+            sb.AppendLine("  <Triggers>");
+            sb.AppendLine("    <LogonTrigger>");
+            sb.AppendLine("      <Enabled>" + enabledText + "</Enabled>");
+            sb.AppendLine("      <UserId>" + escapedSid + "</UserId>");
+            sb.AppendLine("    </LogonTrigger>");
+            sb.AppendLine("  </Triggers>");
+            sb.AppendLine("  <Principals>");
+            sb.AppendLine("    <Principal id=\"Author\">");
+            sb.AppendLine("      <UserId>" + escapedSid + "</UserId>");
+            sb.AppendLine("      <LogonType>InteractiveToken</LogonType>");
+            sb.AppendLine("      <RunLevel>HighestAvailable</RunLevel>");
+            sb.AppendLine("    </Principal>");
+            sb.AppendLine("  </Principals>");
+            sb.AppendLine("  <Settings>");
+            sb.AppendLine("    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>");
+            sb.AppendLine("    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>");
+            sb.AppendLine("    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>");
+            sb.AppendLine("    <AllowHardTerminate>true</AllowHardTerminate>");
+            sb.AppendLine("    <StartWhenAvailable>true</StartWhenAvailable>");
+            sb.AppendLine("    <RunOnlyIfNetworkAvailable>false</RunOnlyIfNetworkAvailable>");
+            sb.AppendLine("    <AllowStartOnDemand>true</AllowStartOnDemand>");
+            sb.AppendLine("    <Enabled>true</Enabled>");
+            sb.AppendLine("    <Hidden>false</Hidden>");
+            sb.AppendLine("    <RunOnlyIfIdle>false</RunOnlyIfIdle>");
+            sb.AppendLine("    <WakeToRun>false</WakeToRun>");
+            sb.AppendLine("    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>");
+            sb.AppendLine("    <Priority>5</Priority>");
+            sb.AppendLine("  </Settings>");
+            sb.AppendLine("  <Actions Context=\"Author\">");
+            sb.AppendLine("    <Exec>");
+            sb.AppendLine("      <Command>" + escapedExe + "</Command>");
+            sb.AppendLine("      <Arguments>--background</Arguments>");
+            sb.AppendLine("    </Exec>");
+            sb.AppendLine("  </Actions>");
+            sb.AppendLine("</Task>");
+            return sb.ToString();
+        }
+
+        public static bool InstallAdminTask(string exePath, bool withLogonTrigger, out string errorMessage)
+        {
+            errorMessage = "";
+            string tempXml = Path.Combine(Path.GetTempPath(), "PowerMenu_Task_" + Guid.NewGuid().ToString("N") + ".xml");
+            try
+            {
+                string userSid;
+                using (WindowsIdentity id = WindowsIdentity.GetCurrent())
+                {
+                    userSid = id.User.Value;
+                }
+
+                string xml = BuildTaskXml(exePath, withLogonTrigger, userSid);
+                File.WriteAllText(tempXml, xml, Encoding.Unicode);
+
+                string output;
+                int code = RunSchtasks("/Create /TN \"" + TaskName + "\" /XML \"" + tempXml + "\" /F", out output);
+                if (code != 0)
+                {
+                    errorMessage = string.IsNullOrEmpty(output) ? ("schtasks Exit-Code " + code) : output.Trim();
+                    return false;
+                }
+
+                // Remove duplicate HKCU\Run entry so PowerMenu does not start twice at logon
+                try { AppSettings.SetAutoStartEnabled(false); } catch { }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                errorMessage = ex.Message;
+                return false;
+            }
+            finally
+            {
+                try { if (File.Exists(tempXml)) File.Delete(tempXml); } catch { }
+            }
+        }
+
+        public static bool UninstallAdminTask(out string errorMessage)
+        {
+            errorMessage = "";
+            if (!IsAdminTaskInstalled())
+                return true;
+
+            string output;
+            int code = RunSchtasks("/Delete /TN \"" + TaskName + "\" /F", out output);
+            if (code != 0)
+            {
+                errorMessage = string.IsNullOrEmpty(output) ? ("schtasks Exit-Code " + code) : output.Trim();
+                return false;
+            }
+            return true;
+        }
+
+        public static bool RunAdminTask()
+        {
+            string output;
+            return RunSchtasks("/Run /TN \"" + TaskName + "\"", out output) == 0;
+        }
+
+        public static bool RunSelfElevated(string arguments, bool waitForExit, out int exitCode, out bool cancelledByUser)
+        {
+            exitCode = -1;
+            cancelledByUser = false;
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo
+                {
+                    FileName = Application.ExecutablePath,
+                    Arguments = arguments,
+                    UseShellExecute = true,
+                    Verb = "runas"
+                };
+                Process proc = Process.Start(psi);
+                if (proc == null)
+                    return false;
+
+                if (waitForExit)
+                {
+                    proc.WaitForExit();
+                    exitCode = proc.ExitCode;
+                    return exitCode == 0;
+                }
+
+                exitCode = 0;
+                return true;
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                if (ex.NativeErrorCode == 1223)
+                {
+                    cancelledByUser = true;
+                }
+                return false;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static int RunSchtasks(string arguments, out string output)
+        {
+            output = "";
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo
+                {
+                    FileName = "schtasks.exe",
+                    Arguments = arguments,
+                    CreateNoWindow = true,
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true
+                };
+                using (Process p = Process.Start(psi))
+                {
+                    string stdout = p.StandardOutput.ReadToEnd();
+                    string stderr = p.StandardError.ReadToEnd();
+                    p.WaitForExit(10000);
+                    output = (string.IsNullOrEmpty(stderr) ? stdout : stderr).Trim();
+                    return p.ExitCode;
+                }
+            }
+            catch (Exception ex)
+            {
+                output = ex.Message;
+                return -1;
+            }
+        }
+
+        public static Mutex CreateCurrentUserMutex(string name, out bool createdNew)
+        {
+            try
+            {
+                SecurityIdentifier userSid = WindowsIdentity.GetCurrent().User;
+                MutexSecurity sec = new MutexSecurity();
+                sec.AddAccessRule(new MutexAccessRule(userSid, MutexRights.FullControl, AccessControlType.Allow));
+                return new Mutex(true, name, out createdNew, sec);
+            }
+            catch
+            {
+                return new Mutex(true, name, out createdNew);
+            }
+        }
+
+        public static EventWaitHandle CreateCurrentUserEvent(string name)
+        {
+            try
+            {
+                SecurityIdentifier userSid = WindowsIdentity.GetCurrent().User;
+                EventWaitHandleSecurity sec = new EventWaitHandleSecurity();
+                sec.AddAccessRule(new EventWaitHandleAccessRule(userSid, EventWaitHandleRights.FullControl, AccessControlType.Allow));
+                bool created;
+                return new EventWaitHandle(false, EventResetMode.AutoReset, name, out created, sec);
+            }
+            catch
+            {
+                return new EventWaitHandle(false, EventResetMode.AutoReset, name);
             }
         }
     }
@@ -1764,6 +2029,8 @@ namespace PowerMenuApp
         private Keys _pendingKey;
         private bool _pendingBackground;
         private bool _pendingAutoStart;
+        private bool _pendingAdminMode;
+        private readonly bool _isRunningAsAdmin;
         private bool _isRecording = false;
         private string _statusMessage = "";
         private Color _statusColor = UiTheme.AccentGreen;
@@ -1784,6 +2051,7 @@ namespace PowerMenuApp
         private Rectangle _resetBtnRect;
         private Rectangle _bgCardRect;
         private Rectangle _autoCardRect;
+        private Rectangle _adminCardRect;
         private Rectangle _cancelBtnRect;
         private Rectangle _saveBtnRect;
 
@@ -1796,6 +2064,7 @@ namespace PowerMenuApp
             ResetBtn,
             BgCard,
             AutoCard,
+            AdminCard,
             CancelBtn,
             SaveBtn
         }
@@ -1807,19 +2076,22 @@ namespace PowerMenuApp
         public Keys SelectedKey { get { return _pendingKey; } }
         public bool SelectedBackground { get { return _pendingBackground; } }
         public bool SelectedAutoStart { get { return _pendingAutoStart; } }
+        public bool SelectedAdminMode { get { return _pendingAdminMode; } }
 
         public Func<int, Keys, string> HotkeyValidator { get; set; }
 
-        public SettingsForm(AppSettings currentSettings, bool autoStartEnabled, bool hotkeyRegistered, string hotkeyError, bool dryRun)
+        public SettingsForm(AppSettings currentSettings, bool autoStartEnabled, bool adminModeEnabled, bool isRunningAsAdmin, bool hotkeyRegistered, string hotkeyError, bool dryRun)
         {
             _dryRun = dryRun;
             _initialRegistered = hotkeyRegistered;
             _initialError = hotkeyError ?? "";
+            _isRunningAsAdmin = isRunningAsAdmin;
 
             _pendingModifiers = currentSettings.HotkeyModifiers;
             _pendingKey = currentSettings.HotkeyKey;
             _pendingBackground = currentSettings.BackgroundEnabled;
             _pendingAutoStart = autoStartEnabled;
+            _pendingAdminMode = adminModeEnabled;
 
             UpdateDefaultStatus();
 
@@ -1865,7 +2137,8 @@ namespace PowerMenuApp
             }
             else if (_initialRegistered)
             {
-                _statusMessage = "● Aktiv: " + AppSettings.FormatHotkey(_pendingModifiers, _pendingKey);
+                string mode = _isRunningAsAdmin ? " (Admin)" : " (Standard)";
+                _statusMessage = "● Aktiv: " + AppSettings.FormatHotkey(_pendingModifiers, _pendingKey) + mode;
                 _statusColor = UiTheme.AccentGreen;
             }
             else if (!string.IsNullOrEmpty(_initialError))
@@ -1974,7 +2247,9 @@ namespace PowerMenuApp
             _bgCardRect = new Rectangle(padX, y, innerW, S(58));
             y = _bgCardRect.Bottom + S(10);
             _autoCardRect = new Rectangle(padX, y, innerW, S(58));
-            y = _autoCardRect.Bottom + S(20);
+            y = _autoCardRect.Bottom + S(10);
+            _adminCardRect = new Rectangle(padX, y, innerW, S(58));
+            y = _adminCardRect.Bottom + S(20);
 
             int footerBtnW = S(104);
             int footerBtnH = S(34);
@@ -2095,6 +2370,7 @@ namespace PowerMenuApp
             if (_resetBtnRect.Contains(p)) return HitTarget.ResetBtn;
             if (_bgCardRect.Contains(p)) return HitTarget.BgCard;
             if (_autoCardRect.Contains(p)) return HitTarget.AutoCard;
+            if (_adminCardRect.Contains(p)) return HitTarget.AdminCard;
             if (_cancelBtnRect.Contains(p)) return HitTarget.CancelBtn;
             if (_saveBtnRect.Contains(p)) return HitTarget.SaveBtn;
             return HitTarget.None;
@@ -2189,6 +2465,11 @@ namespace PowerMenuApp
                         Invalidate();
                         return;
 
+                    case HitTarget.AdminCard:
+                        _pendingAdminMode = !_pendingAdminMode;
+                        Invalidate();
+                        return;
+
                     case HitTarget.SaveBtn:
                         TrySaveAndClose();
                         return;
@@ -2279,6 +2560,10 @@ namespace PowerMenuApp
             DrawToggleCard(g, _autoCardRect, "Mit Windows starten (Autostart)",
                 "Startet PowerMenu automatisch minimiert im System-Tray.",
                 _pendingAutoStart, _hovered == HitTarget.AutoCard, _pressed == HitTarget.AutoCard);
+
+            DrawToggleCard(g, _adminCardRect, "Auch über Admin-Apps (Task Manager)",
+                "Startet per Aufgabenplanung mit Admin-Rechten (einmal UAC).",
+                _pendingAdminMode, _hovered == HitTarget.AdminCard, _pressed == HitTarget.AdminCard);
 
             // Footer Buttons
             using (Pen div2 = new Pen(UiTheme.DividerColor, 1f))
@@ -2427,8 +2712,15 @@ namespace PowerMenuApp
 
             _autoStartItem = new ToolStripMenuItem("Mit Windows starten (Autostart)");
             _autoStartItem.CheckOnClick = false;
-            _autoStartItem.Checked = AppSettings.GetAutoStartEnabled();
+            _autoStartItem.Checked = AdminHelper.GetEffectiveAutoStartEnabled();
             _autoStartItem.Click += delegate { ToggleAutoStartFromTray(); };
+
+            ToolStripMenuItem restartAdminItem = null;
+            if (!AdminHelper.IsRunningAsAdmin())
+            {
+                restartAdminItem = new ToolStripMenuItem("Als Administrator neu starten");
+                restartAdminItem.Click += delegate { RestartAsAdmin(); };
+            }
 
             ToolStripMenuItem exitItem = new ToolStripMenuItem("Beenden");
             exitItem.Click += delegate { ExitApplication(); };
@@ -2439,6 +2731,10 @@ namespace PowerMenuApp
             _trayMenu.Items.Add(settingsItem);
             _trayMenu.Items.Add(new ToolStripSeparator());
             _trayMenu.Items.Add(_autoStartItem);
+            if (restartAdminItem != null)
+            {
+                _trayMenu.Items.Add(restartAdminItem);
+            }
             _trayMenu.Items.Add(new ToolStripSeparator());
             _trayMenu.Items.Add(exitItem);
 
@@ -2526,8 +2822,9 @@ namespace PowerMenuApp
 
         private void UpdateTrayTooltip()
         {
+            string mode = AdminHelper.IsRunningAsAdmin() ? " · Admin" : "";
             string tip = _host.HotkeyRegistered
-                ? "PowerMenu (" + _settings.HotkeyDisplayText + ")"
+                ? "PowerMenu (" + _settings.HotkeyDisplayText + mode + ")"
                 : "PowerMenu (Hotkey nicht aktiv)";
             if (tip.Length > 63) tip = tip.Substring(0, 63);
             _trayIcon.Text = tip;
@@ -2617,12 +2914,73 @@ namespace PowerMenuApp
             }
         }
 
+        private void RestartAsAdmin()
+        {
+            if (AdminHelper.IsAdminTaskInstalled())
+            {
+                if (AdminHelper.RunAdminTask())
+                {
+                    ExitApplication();
+                    return;
+                }
+            }
+
+            int code;
+            bool cancelled;
+            if (AdminHelper.RunSelfElevated("--background", false, out code, out cancelled))
+            {
+                ExitApplication();
+            }
+            else if (!cancelled)
+            {
+                MessageBox.Show(
+                    "PowerMenu konnte nicht mit Administratorrechten gestartet werden.",
+                    "PowerMenu",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning
+                );
+            }
+        }
+
         private void ToggleAutoStartFromTray()
         {
             try
             {
-                bool target = !AppSettings.GetAutoStartEnabled();
-                AppSettings.SetAutoStartEnabled(target);
+                bool target = !AdminHelper.GetEffectiveAutoStartEnabled();
+                if (AdminHelper.IsAdminTaskInstalled())
+                {
+                    string args = target ? "--install-admin-task" : "--install-admin-task --no-autostart";
+                    int code;
+                    bool cancelled;
+                    bool ok;
+                    if (AdminHelper.IsRunningAsAdmin())
+                    {
+                        string err;
+                        ok = AdminHelper.InstallAdminTask(Application.ExecutablePath, target, out err);
+                        cancelled = false;
+                        if (!ok)
+                        {
+                            MessageBox.Show("Aufgabenplanung konnte nicht aktualisiert werden:\n" + err, "PowerMenu", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                            return;
+                        }
+                    }
+                    else
+                    {
+                        ok = AdminHelper.RunSelfElevated(args, true, out code, out cancelled);
+                        if (!ok)
+                        {
+                            if (!cancelled)
+                            {
+                                MessageBox.Show("Aufgabenplanung konnte nicht aktualisiert werden.", "PowerMenu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            }
+                            return;
+                        }
+                    }
+                }
+                else
+                {
+                    AppSettings.SetAutoStartEnabled(target);
+                }
                 _autoStartItem.Checked = target;
             }
             catch (Exception ex)
@@ -2654,8 +3012,12 @@ namespace PowerMenuApp
             string prevErr = _host.LastHotkeyError;
             _host.UnregisterHotkey();
 
-            bool autoStartNow = AppSettings.GetAutoStartEnabled();
-            using (SettingsForm sf = new SettingsForm(_settings, autoStartNow, wasRegistered, prevErr, false))
+            bool adminTaskBefore = AdminHelper.IsAdminTaskInstalled();
+            bool isRunningAdmin = AdminHelper.IsRunningAsAdmin();
+            bool autoStartBefore = AdminHelper.GetEffectiveAutoStartEnabled();
+            bool restartElevatedAfter = false;
+
+            using (SettingsForm sf = new SettingsForm(_settings, autoStartBefore, adminTaskBefore, isRunningAdmin, wasRegistered, prevErr, false))
             {
                 sf.HotkeyValidator = delegate(int mods, Keys key)
                 {
@@ -2685,29 +3047,99 @@ namespace PowerMenuApp
                         MessageBox.Show("Einstellungen konnten nicht gespeichert werden:\n" + ex.Message, "PowerMenu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
 
-                    try
+                    bool wantAdmin = sf.SelectedAdminMode;
+                    bool wantAuto = sf.SelectedAutoStart;
+
+                    if (wantAdmin && (!adminTaskBefore || wantAuto != autoStartBefore))
                     {
-                        AppSettings.SetAutoStartEnabled(sf.SelectedAutoStart);
-                        _autoStartItem.Checked = sf.SelectedAutoStart;
+                        string taskArgs = wantAuto ? "--install-admin-task" : "--install-admin-task --no-autostart";
+                        bool ok;
+                        bool cancelled = false;
+                        string err = "";
+                        if (isRunningAdmin)
+                        {
+                            ok = AdminHelper.InstallAdminTask(Application.ExecutablePath, wantAuto, out err);
+                        }
+                        else
+                        {
+                            int code;
+                            ok = AdminHelper.RunSelfElevated(taskArgs, true, out code, out cancelled);
+                            if (!ok && !cancelled) err = "Exit-Code " + code;
+                        }
+
+                        if (ok)
+                        {
+                            _autoStartItem.Checked = wantAuto;
+                            if (!isRunningAdmin && _settings.BackgroundEnabled)
+                            {
+                                restartElevatedAfter = true;
+                            }
+                        }
+                        else if (!cancelled)
+                        {
+                            MessageBox.Show("Admin-Aufgabe konnte nicht eingerichtet werden:\n" + err, "PowerMenu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        }
                     }
-                    catch (Exception ex)
+                    else if (!wantAdmin && adminTaskBefore)
                     {
-                        MessageBox.Show("Autostart konnte nicht aktualisiert werden:\n" + ex.Message, "PowerMenu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        bool ok;
+                        bool cancelled = false;
+                        string err = "";
+                        if (isRunningAdmin)
+                        {
+                            ok = AdminHelper.UninstallAdminTask(out err);
+                        }
+                        else
+                        {
+                            int code;
+                            ok = AdminHelper.RunSelfElevated("--uninstall-admin-task", true, out code, out cancelled);
+                            if (!ok && !cancelled) err = "Exit-Code " + code;
+                        }
+
+                        if (ok)
+                        {
+                            try
+                            {
+                                AppSettings.SetAutoStartEnabled(wantAuto);
+                                _autoStartItem.Checked = wantAuto;
+                            }
+                            catch (Exception ex)
+                            {
+                                MessageBox.Show("Autostart konnte nicht aktualisiert werden:\n" + ex.Message, "PowerMenu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                            }
+                        }
+                        else if (!cancelled)
+                        {
+                            MessageBox.Show("Admin-Aufgabe konnte nicht entfernt werden:\n" + err, "PowerMenu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        }
+                    }
+                    else if (!wantAdmin)
+                    {
+                        try
+                        {
+                            AppSettings.SetAutoStartEnabled(wantAuto);
+                            _autoStartItem.Checked = wantAuto;
+                        }
+                        catch (Exception ex)
+                        {
+                            MessageBox.Show("Autostart konnte nicht aktualisiert werden:\n" + ex.Message, "PowerMenu", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        }
                     }
                 }
             }
 
+            if (restartElevatedAfter)
+            {
+                ExitApplication();
+                // Wait briefly so mutex is released before Task Scheduler launches the elevated instance
+                Thread.Sleep(250);
+                AdminHelper.RunAdminTask();
+                return;
+            }
+
             ApplyHotkeyRegistration();
             _menuForm.SetConfiguredHotkey(_settings.HotkeyModifiers, _settings.HotkeyKey);
-
-            if (!_settings.BackgroundEnabled)
-            {
-                ShowMenu();
-            }
-            else
-            {
-                ShowMenu();
-            }
+            ShowMenu();
         }
 
         private void ExitApplication()
@@ -2844,6 +3276,9 @@ namespace PowerMenuApp
             bool showHelp = false;
             bool startInBackground = false;
             bool openSettings = false;
+            bool installAdminTask = false;
+            bool uninstallAdminTask = false;
+            bool noAutostart = false;
 
             if (args != null)
             {
@@ -2886,6 +3321,18 @@ namespace PowerMenuApp
                             openSettings = true;
                             break;
 
+                        case "--install-admin-task":
+                            installAdminTask = true;
+                            break;
+
+                        case "--uninstall-admin-task":
+                            uninstallAdminTask = true;
+                            break;
+
+                        case "--no-autostart":
+                            noAutostart = true;
+                            break;
+
                         case "--dry-run":
                         case "--test":
                         case "/test":
@@ -2900,6 +3347,20 @@ namespace PowerMenuApp
                             break;
                     }
                 }
+            }
+
+            if (installAdminTask)
+            {
+                string err;
+                bool ok = AdminHelper.InstallAdminTask(Application.ExecutablePath, !noAutostart, out err);
+                return ok ? 0 : 1;
+            }
+
+            if (uninstallAdminTask)
+            {
+                string err;
+                bool ok = AdminHelper.UninstallAdminTask(out err);
+                return ok ? 0 : 1;
             }
 
             if (showHelp)
@@ -2957,7 +3418,7 @@ namespace PowerMenuApp
                 if (openSettings)
                 {
                     AppSettings previewSettings = AppSettings.Load();
-                    using (SettingsForm sf = new SettingsForm(previewSettings, AppSettings.GetAutoStartEnabled(), true, "", true))
+                    using (SettingsForm sf = new SettingsForm(previewSettings, AdminHelper.GetEffectiveAutoStartEnabled(), AdminHelper.IsAdminTaskInstalled(), AdminHelper.IsRunningAsAdmin(), true, "", true))
                     {
                         Application.Run(sf);
                     }
@@ -2969,7 +3430,7 @@ namespace PowerMenuApp
                     previewForm.SettingsRequested += delegate
                     {
                         AppSettings previewSettings = AppSettings.Load();
-                        using (SettingsForm sf = new SettingsForm(previewSettings, AppSettings.GetAutoStartEnabled(), true, "", true))
+                        using (SettingsForm sf = new SettingsForm(previewSettings, AdminHelper.GetEffectiveAutoStartEnabled(), AdminHelper.IsAdminTaskInstalled(), AdminHelper.IsRunningAsAdmin(), true, "", true))
                         {
                             sf.ShowDialog(previewForm);
                         }
@@ -2980,7 +3441,7 @@ namespace PowerMenuApp
             }
 
             bool createdNew;
-            using (Mutex mutex = new Mutex(true, SingleInstanceMutexName, out createdNew))
+            using (Mutex mutex = AdminHelper.CreateCurrentUserMutex(SingleInstanceMutexName, out createdNew))
             {
                 if (!createdNew)
                 {
@@ -3006,8 +3467,8 @@ namespace PowerMenuApp
                     return 0;
                 }
 
-                using (EventWaitHandle showEvt = new EventWaitHandle(false, EventResetMode.AutoReset, ShowEventName))
-                using (EventWaitHandle settingsEvt = new EventWaitHandle(false, EventResetMode.AutoReset, SettingsEventName))
+                using (EventWaitHandle showEvt = AdminHelper.CreateCurrentUserEvent(ShowEventName))
+                using (EventWaitHandle settingsEvt = AdminHelper.CreateCurrentUserEvent(SettingsEventName))
                 {
                     Application.Run(new PowerMenuContext(forceShutdown, startInBackground, openSettings, showEvt, settingsEvt));
                 }
